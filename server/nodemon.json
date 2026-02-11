@@ -2,5 +2,5 @@
   "watch": ["src", "routes", "databases"],
   "ext": "ts",
   "ignore": ["dist"],
-  "exec": "ts-node ./server.ts"
+  "exec": "node --loader ts-node/esm --require tsconfig-paths/register ./server.ts"
 }

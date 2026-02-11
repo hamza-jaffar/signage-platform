@@ -9,7 +9,9 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "paths": {
-      "@database/*": ["database/*"]
+      "@database/*": ["database/*"],
+      "@routes/*": ["src/routes/*"],
+      "@controllers/*": ["src/controllers/*"],
     }
   }
 }
