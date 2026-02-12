@@ -6,6 +6,8 @@ export const loginSchema = z.object({
 });
 
 export const signupSchema = z.object({
+  tenant_name: z.string().nullable(),
+  username: z.string().nullable(),
   name: z.string(),
   email: z.email(),
   password: z.string().min(0),

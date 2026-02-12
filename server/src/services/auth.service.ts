@@ -6,7 +6,11 @@ import {
   findUserByUsername,
   updateUser,
 } from "@repositories/user.repository";
-import { signupRequest, loginRequest, editProfileRequest } from "@schemas/auth.schema";
+import {
+  signupRequest,
+  loginRequest,
+  editProfileRequest,
+} from "@schemas/auth.schema";
 import { generateToken } from "@utils/jwt";
 import { logger } from "@utils/logger";
 import bcrypt from "bcrypt";
@@ -17,20 +21,35 @@ export const signup = async (data: signupRequest) => {
 
     // Check if email already exists
     const existingUser = await findUserByEmail(data.email);
+
     if (existingUser) {
       logger.warn(`Signup attempt with duplicate email: ${data.email}`);
       throw new Error("Email already exists");
     }
 
+    let tenantName;
+
+    if (data.tenant_name) {
+      tenantName = data.tenant_name;
+    } else {
+      tenantName = data.name;
+    }
+
     const tenant = await createTenant({
-      name: data.name,
+      name: tenantName,
     });
 
     logger.info(`Tenant created: ${tenant.name} (ID: ${tenant.id})`);
 
     const passwordHash = await bcrypt.hash(data.password, 10);
 
-    const username = data.email.split("@")[0];
+    let username;
+
+    if (!data.username) {
+      username = data.email.split("@")[0];
+    } else {
+      username = data.username;
+    }
 
     const user = await createUser({
       tenant_id: tenant.id,
@@ -115,14 +134,14 @@ export const profile = async (id: string) => {
     if (!id) {
       throw new Error("User ID is required");
     }
-    
+
     const user = await findUserById(id);
     if (!user) {
       throw new Error("User not found");
     }
-    
+
     logger.info(`Profile retrieved for user ID: ${id}`);
-    
+
     return {
       message: "Profile retrieved successfully",
       user: {
@@ -147,7 +166,7 @@ export const editProfile = async (id: string, data: editProfileRequest) => {
     if (!id) {
       throw new Error("User ID is required");
     }
-    
+
     logger.info(`Starting profile edit for user ID: ${id}`);
 
     const user = await findUserById(id);
@@ -186,7 +205,7 @@ export const editProfile = async (id: string, data: editProfileRequest) => {
     if (Object.keys(updateData).length > 0) {
       const updatedUser = await updateUser(id, updateData);
       logger.info(`Profile updated successfully for user ID: ${id}`);
-      
+
       return {
         message: "Profile updated successfully",
         user: {
@@ -200,7 +219,7 @@ export const editProfile = async (id: string, data: editProfileRequest) => {
     } else {
       // No changes detected, return current user data
       logger.info(`No changes detected for user ID: ${id}`);
-      
+
       return {
         message: "No changes were made",
         user: {
