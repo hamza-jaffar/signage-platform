@@ -1,21 +1,16 @@
-import {
-  editProfile,
-  login,
-  profile,
-  register,
-} from "@controllers/auth.controller";
+import * as authController from "@controllers/auth.controller";
 import { authMiddleware } from "@middlewares/auth.middleware";
 import { Router } from "express";
 
 const authRoutes = Router();
 
 authRoutes.get("/", async (req, res) => {
-  return res.json("Auth File is working.");
+  return res.json("Auth Routes File is working.");
 });
 
-authRoutes.get("/profile", authMiddleware, profile);
-authRoutes.post("/profile/edit", authMiddleware, editProfile);
-authRoutes.post("/login", login);
-authRoutes.post("/signup", register);
+authRoutes.get("/profile", authMiddleware, authController.profile);
+authRoutes.post("/profile/edit", authMiddleware, authController.editProfile);
+authRoutes.post("/login", authController.login);
+authRoutes.post("/signup", authController.register);
 
 export default authRoutes;

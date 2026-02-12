@@ -1,4 +1,6 @@
 import {
+  boolean,
+  index,
   pgTable,
   primaryKey,
   text,
@@ -10,26 +12,56 @@ import { tenants } from "./tenants";
 import { media } from "./media";
 import { InferInsertModel } from "drizzle-orm";
 
-export const devices = pgTable("devices", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  tenant_id: uuid("tenant_id")
-    .notNull()
-    .references(() => tenants.id, {
-      onDelete: "cascade",
+export const devices = pgTable(
+  "devices",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+
+    tenant_id: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+
+    name: varchar("name", { length: 255 }),
+    location: varchar("location", { length: 255 }),
+
+    // Permanent identity after pairing
+    device_token: text("device_token").unique(),
+
+    // offline | online | revoked
+    status: varchar("status", { length: 20 }).notNull().default("offline"),
+
+    last_seen: timestamp("last_seen", { withTimezone: true }),
+
+    // Pairing system
+    pairing_code: varchar("pairing_code", { length: 10 }),
+    pairing_expires_at: timestamp("pairing_expires_at", {
+      withTimezone: true,
+    }),
+
+    current_media_id: uuid("current_media_id").references(() => media.id, {
+      onDelete: "set null",
       onUpdate: "cascade",
     }),
-  name: varchar("name", { length: 255 }),
-  location: varchar("location", { length: 255 }),
-  device_token: text("device_token"),
-  status: varchar("status", { length: 45 }).default("offline").notNull(),
-  last_seen: timestamp("last_seen"),
-  current_media_id: uuid("current_media_id").references(() => media.id, {
-    onDelete: "set null",
-    onUpdate: "set null",
+    created_at: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .defaultNow()
+      .notNull(),
+    updated_at: timestamp("updated_at", {
+      withTimezone: true,
+    })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => ({
+    tenantIdx: index("devices_tenant_idx").on(table.tenant_id),
+    statusIdx: index("devices_status_idx").on(table.status),
+    lastSeenIdx: index("devices_last_seen_idx").on(table.last_seen),
   }),
-  created_at: timestamp("created_at").defaultNow().notNull(),
-  updated_at: timestamp("updated_at").defaultNow().notNull(),
-});
+);
 
 export const deviceGroup = pgTable("device_group", {
   id: uuid("id").primaryKey().defaultRandom(),
