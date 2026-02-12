@@ -3,6 +3,8 @@ import express from "express";
 import dotenv from "dotenv";
 import authRoutes from "@routes/auth.routes";
 import rateLimit from "express-rate-limit";
+import deviceRoutes from "@routes/device.routes";
+import { authMiddleware } from "@middlewares/auth.middleware";
 
 dotenv.config();
 
@@ -23,6 +25,7 @@ app.get("/", async (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/device", authMiddleware, deviceRoutes);
 
 const PORT = process.env.PORT || 5000;
 
