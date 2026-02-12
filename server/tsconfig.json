@@ -11,11 +11,13 @@
     "paths": {
       "@utils/*": ["utils/*"],
       "@database/*": ["database/*"],
+      "@types/*": ["types/*"],
       "@routes/*": ["src/routes/*"],
       "@controllers/*": ["src/controllers/*"],
       "@repositories/*": ["src/repositories/*"],
       "@schemas/*": ["src/schemas/*"],
-      "@services/*": ["src/services/*"]
+      "@services/*": ["src/services/*"],
+      "@middlewares/*": ["src/middlewares/*"]
     }
   }
 }

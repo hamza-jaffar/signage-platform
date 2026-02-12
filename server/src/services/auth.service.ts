@@ -1,5 +1,9 @@
 import { createTenant } from "@repositories/tenant.repository";
-import { createUser, findUserByEmail } from "@repositories/user.repository";
+import {
+  createUser,
+  findUserByEmail,
+  findUserById,
+} from "@repositories/user.repository";
 import { signupRequest, loginRequest } from "@schemas/auth.schema";
 import { generateToken } from "@utils/jwt";
 import { logger } from "@utils/logger";
@@ -8,7 +12,7 @@ import bcrypt from "bcrypt";
 export const signup = async (data: signupRequest) => {
   try {
     logger.info(`Starting signup for email: ${data.email}`);
-    
+
     // Check if email already exists
     const existingUser = await findUserByEmail(data.email);
     if (existingUser) {
@@ -62,16 +66,21 @@ export const signup = async (data: signupRequest) => {
 export const login = async (data: loginRequest) => {
   try {
     logger.info(`Attempting login for email: ${data.email}`);
-    
+
     const user = await findUserByEmail(data.email);
     if (!user) {
       logger.warn(`Login attempt with non-existent email: ${data.email}`);
       throw new Error("Invalid email or password");
     }
 
-    const isPasswordValid = await bcrypt.compare(data.password, user.password_hash);
+    const isPasswordValid = await bcrypt.compare(
+      data.password,
+      user.password_hash,
+    );
     if (!isPasswordValid) {
-      logger.warn(`Login attempt with incorrect password for email: ${data.email}`);
+      logger.warn(
+        `Login attempt with incorrect password for email: ${data.email}`,
+      );
       throw new Error("Invalid email or password");
     }
 
@@ -93,6 +102,17 @@ export const login = async (data: loginRequest) => {
         tenant_id: user.tenant_id,
       },
     };
+  } catch (error: any) {
+    logger.error(`Login error: ${error.message}`);
+    throw error;
+  }
+};
+
+export const profile = async (id: string) => {
+  try {
+    const user = await findUserById(id);
+    logger.info(`Profile of ID: ${user.id}`);
+    return user;
   } catch (error: any) {
     logger.error(`Login error: ${error.message}`);
     throw error;

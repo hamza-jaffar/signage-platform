@@ -19,7 +19,7 @@ app.use(
 app.use(express.json());
 
 app.get("/", async (req, res) => {
-  return res.json("Welcome to Express + TS App, Well, Well, Well");
+  return res.json("Welcome to the Signage Platform");
 });
 
 app.use("/api/auth", authRoutes);

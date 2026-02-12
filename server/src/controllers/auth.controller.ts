@@ -57,3 +57,13 @@ export const register = async (req: Request, res: Response) => {
     });
   }
 };
+
+export const profile = async (req: Request, res: Response) => {
+  try {
+    const result = await authService.profile(req.user?.id);
+    return res.json(result);
+  } catch (error: any) {
+    logger.error(`Login error: ${error.message}`);
+    return res.status(500).json({ message: "Something went wrong!" });
+  }
+};
