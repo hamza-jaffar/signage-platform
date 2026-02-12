@@ -8,6 +8,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants";
+import { InferInsertModel } from "drizzle-orm";
 
 /**
  * USERS TABLE
@@ -73,3 +74,9 @@ export const userLoginHistory = pgTable(
     userIdx: index("user_login_history_user_id_idx").on(table.user_id),
   }),
 );
+
+export type UserType = InferInsertModel<typeof users>;
+export type passwordResetTokensType = InferInsertModel<
+  typeof passwordResetTokens
+>;
+export type userLoginHistoryType = InferInsertModel<typeof userLoginHistory>;

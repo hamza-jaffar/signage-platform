@@ -1,3 +1,4 @@
+import { InferInsertModel } from "drizzle-orm";
 import { pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
 export const tenants = pgTable("tenants", {
@@ -7,3 +8,5 @@ export const tenants = pgTable("tenants", {
   created_at: timestamp("created_at").defaultNow().notNull(),
   updated_at: timestamp("updated_at").defaultNow().notNull(),
 });
+
+export type TenantType = InferInsertModel<typeof tenants>;
