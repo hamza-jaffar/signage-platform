@@ -16,7 +16,6 @@ app.use(
   }),
 );
 
-// Middleware for JSON
 app.use(express.json());
 
 app.get("/", async (req, res) => {

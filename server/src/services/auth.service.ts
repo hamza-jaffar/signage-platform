@@ -1,6 +1,7 @@
 import { createTenant } from "@repositories/tenant.repository";
 import { createUser, findUserByEmail } from "@repositories/user.repository";
 import { signupRequest, loginRequest } from "@schemas/auth.schema";
+import { generateToken } from "@utils/jwt";
 import { logger } from "@utils/logger";
 import bcrypt from "bcrypt";
 
@@ -35,8 +36,15 @@ export const signup = async (data: signupRequest) => {
 
     logger.info(`User created successfully: ${user.email} (ID: ${user.id})`);
 
+    const token = generateToken({
+      id: user.id,
+      email: user.email,
+      tenant_id: user.tenant_id,
+    });
+
     return {
       message: "Signup successful",
+      token,
       tenant,
       user: {
         id: user.id,
@@ -55,14 +63,12 @@ export const login = async (data: loginRequest) => {
   try {
     logger.info(`Attempting login for email: ${data.email}`);
     
-    // Find user by email
     const user = await findUserByEmail(data.email);
     if (!user) {
       logger.warn(`Login attempt with non-existent email: ${data.email}`);
       throw new Error("Invalid email or password");
     }
 
-    // Verify password
     const isPasswordValid = await bcrypt.compare(data.password, user.password_hash);
     if (!isPasswordValid) {
       logger.warn(`Login attempt with incorrect password for email: ${data.email}`);
@@ -71,7 +77,14 @@ export const login = async (data: loginRequest) => {
 
     logger.info(`User logged in successfully: ${user.email} (ID: ${user.id})`);
 
+    const token = generateToken({
+      id: user.id,
+      email: user.email,
+      tenant_id: user.tenant_id,
+    });
+
     return {
+      token,
       user: {
         id: user.id,
         email: user.email,
