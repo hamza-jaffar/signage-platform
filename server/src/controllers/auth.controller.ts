@@ -1,4 +1,4 @@
-import { loginSchema, signupSchema } from "@schemas/auth.schema";
+import { loginSchema, signupSchema, editProfileSchema } from "@schemas/auth.schema";
 import { Request, Response } from "express";
 import * as authService from "@services/auth.service";
 import { logger } from "@utils/logger";
@@ -60,10 +60,55 @@ export const register = async (req: Request, res: Response) => {
 
 export const profile = async (req: Request, res: Response) => {
   try {
-    const result = await authService.profile(req.user?.id);
+    const userId = req.user?.id;
+    if (!userId) {
+      logger.error("User ID not found in request");
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const result = await authService.profile(userId);
+    logger.info(`Profile retrieved for user: ${userId}`);
     return res.json(result);
   } catch (error: any) {
-    logger.error(`Login error: ${error.message}`);
-    return res.status(500).json({ message: "Something went wrong!" });
+    logger.error(`Profile error: ${error.message}`);
+    const statusCode = error.message === "User not found" ? 404 : 500;
+    return res.status(statusCode).json({ message: error.message || "Something went wrong!" });
+  }
+};
+
+export const editProfile = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      logger.error("User ID not found in request");
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const validated = editProfileSchema.safeParse(req.body);
+
+    if (!validated.success) {
+      logger.error("Profile edit validation failed");
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: validated.error.flatten(),
+      });
+    }
+
+    if (Object.keys(validated.data).length === 0) {
+      logger.warn("Empty profile update request");
+      return res.status(400).json({
+        message: "Please provide at least one field to update (name, username, or email)",
+      });
+    }
+
+    const result = await authService.editProfile(userId, validated.data);
+    logger.info(`Profile edit processed for user: ${userId}`);
+    return res.json(result);
+  } catch (error: any) {
+    logger.error(`Error updating profile: ${error.message}`);
+    const statusCode = error.message === "User not found" ? 404 :
+                      error.message === "Email already exists" || error.message === "Username already exists" ? 409 :
+                      500;
+    return res.status(statusCode).json({ message: error.message || "Something went wrong!" });
   }
 };

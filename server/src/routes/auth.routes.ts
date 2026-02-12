@@ -1,4 +1,9 @@
-import { login, profile, register } from "@controllers/auth.controller";
+import {
+  editProfile,
+  login,
+  profile,
+  register,
+} from "@controllers/auth.controller";
 import { authMiddleware } from "@middlewares/auth.middleware";
 import { Router } from "express";
 
@@ -9,6 +14,7 @@ authRoutes.get("/", async (req, res) => {
 });
 
 authRoutes.get("/profile", authMiddleware, profile);
+authRoutes.post("/profile/edit", authMiddleware, editProfile);
 authRoutes.post("/login", login);
 authRoutes.post("/signup", register);
 

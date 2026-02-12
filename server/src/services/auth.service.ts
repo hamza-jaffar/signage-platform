@@ -3,8 +3,10 @@ import {
   createUser,
   findUserByEmail,
   findUserById,
+  findUserByUsername,
+  updateUser,
 } from "@repositories/user.repository";
-import { signupRequest, loginRequest } from "@schemas/auth.schema";
+import { signupRequest, loginRequest, editProfileRequest } from "@schemas/auth.schema";
 import { generateToken } from "@utils/jwt";
 import { logger } from "@utils/logger";
 import bcrypt from "bcrypt";
@@ -110,11 +112,108 @@ export const login = async (data: loginRequest) => {
 
 export const profile = async (id: string) => {
   try {
+    if (!id) {
+      throw new Error("User ID is required");
+    }
+    
     const user = await findUserById(id);
-    logger.info(`Profile of ID: ${user.id}`);
-    return user;
+    if (!user) {
+      throw new Error("User not found");
+    }
+    
+    logger.info(`Profile retrieved for user ID: ${id}`);
+    
+    return {
+      message: "Profile retrieved successfully",
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        username: user.username,
+        tenant_id: user.tenant_id,
+        email_verified_at: user.email_verified_at,
+        created_at: user.created_at,
+        updated_at: user.updated_at,
+      },
+    };
   } catch (error: any) {
-    logger.error(`Login error: ${error.message}`);
+    logger.error(`Profile error: ${error.message}`);
+    throw error;
+  }
+};
+
+export const editProfile = async (id: string, data: editProfileRequest) => {
+  try {
+    if (!id) {
+      throw new Error("User ID is required");
+    }
+    
+    logger.info(`Starting profile edit for user ID: ${id}`);
+
+    const user = await findUserById(id);
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const updateData: any = {};
+
+    // Update name if provided and changed
+    if (data.name && data.name !== user.name) {
+      updateData.name = data.name;
+    }
+
+    // Update username if provided and changed and unique
+    if (data.username && data.username !== user.username) {
+      const existingUsername = await findUserByUsername(data.username);
+      if (existingUsername) {
+        logger.warn(`Username already exists: ${data.username}`);
+        throw new Error("Username already exists");
+      }
+      updateData.username = data.username;
+    }
+
+    // Update email if provided and changed and unique
+    if (data.email && data.email !== user.email) {
+      const existingEmail = await findUserByEmail(data.email);
+      if (existingEmail) {
+        logger.warn(`Email already exists: ${data.email}`);
+        throw new Error("Email already exists");
+      }
+      updateData.email = data.email;
+    }
+
+    // If there are changes, update the user
+    if (Object.keys(updateData).length > 0) {
+      const updatedUser = await updateUser(id, updateData);
+      logger.info(`Profile updated successfully for user ID: ${id}`);
+      
+      return {
+        message: "Profile updated successfully",
+        user: {
+          id: updatedUser.id,
+          email: updatedUser.email,
+          name: updatedUser.name,
+          username: updatedUser.username,
+          tenant_id: updatedUser.tenant_id,
+        },
+      };
+    } else {
+      // No changes detected, return current user data
+      logger.info(`No changes detected for user ID: ${id}`);
+      
+      return {
+        message: "No changes were made",
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          username: user.username,
+          tenant_id: user.tenant_id,
+        },
+      };
+    }
+  } catch (error: any) {
+    logger.error(`Profile edit error: ${error.message}`);
     throw error;
   }
 };
