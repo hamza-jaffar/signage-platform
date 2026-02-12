@@ -8,6 +8,9 @@ deviceRoutes.get("/", async (req, res) => {
 });
 
 deviceRoutes.get("/all", deviceController.index);
+deviceRoutes.get("/:id", deviceController.single);
 deviceRoutes.post("/store", deviceController.create);
+deviceRoutes.put("/edit/:id", deviceController.edit);
+deviceRoutes.delete("/delete/:id", deviceController.destory);
 
 export default deviceRoutes;
