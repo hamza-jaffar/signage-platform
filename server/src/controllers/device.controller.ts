@@ -3,6 +3,19 @@ import * as deviceService from "@services/device.service";
 import { logger } from "@utils/logger";
 import { Request, Response } from "express";
 
+export const index = async (req: Request, res: Response) => {
+  try {
+    const response = await deviceService.index(req);
+
+    return res.json(response);
+  } catch (error: any) {
+    logger.error(`Error fetching devices: ${error.message}`);
+    res.status(500).json({
+      message: "Fail to fetch devices. Please try again later",
+    });
+  }
+};
+
 export const create = async (req: Request, res: Response) => {
   try {
     const result = createDeviceSchema.safeParse(req.body);
