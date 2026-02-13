@@ -1,23 +1,70 @@
+"use client";
+
 import Label from "@/components/ui/label";
+
+import { LoginAction } from "./action";
+import { useEffect } from "react";
+import { showErrorToast, showSuccessToast } from "@/utils/toastHelper";
+import { localStorageHelper } from "@/utils/localStorageHelper";
 import React from "react";
+import Input from "@/components/ui/input";
+import Button from "@/components/ui/button";
+
+export type LoginState = {
+  error?: string;
+  fieldErrors?: {
+    email?: string;
+    password?: string;
+  };
+  response?: any;
+};
+
+const initialState: LoginState = {
+  error: "",
+  fieldErrors: {
+    email: "",
+    password: "",
+  },
+  response: [],
+};
 
 const LoginPage = () => {
+  const [state, formAction] = React.useActionState(LoginAction, initialState);
+
+  useEffect(() => {
+    if (
+      state?.error &&
+      !state?.fieldErrors?.email &&
+      !state?.fieldErrors?.password
+    ) {
+      showErrorToast(state.error);
+    }
+    if (
+      state?.response?.message === "Login successful" &&
+      state?.response?.data?.token
+    ) {
+      showSuccessToast(state.response.message);
+      localStorageHelper.set("token", state.response.data.token);
+    }
+  }, [state]);
+
   return (
-    <div className="w-full rounded-2xl shadow-xl p-8">
-      <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
+    <div className="w-full rounded-2xl shadow-xl">
+      <h1 className="text-3xl font-bold text-center text-gray-800 dark:text-gray-200 mb-6">
         Welcome Back
       </h1>
 
-      <form className="flex flex-col gap-5">
+      <form action={formAction} className="flex flex-col gap-5">
         <div className="flex flex-col">
-          <Label htmlFor="username" className="mb-1 text-gray-600 font-medium">
-            Username or Email
+          <Label htmlFor="email" className="mb-1 text-gray-600 font-medium">
+            Email
           </Label>
-          <input
-            type="text"
-            id="username"
-            placeholder="Enter your username or email"
-            className="border border-gray-300 px-4 py-2 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none transition"
+          <Input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            error={state?.fieldErrors?.email}
           />
         </div>
 
@@ -25,20 +72,22 @@ const LoginPage = () => {
           <Label htmlFor="password" className="mb-1 text-gray-600 font-medium">
             Password
           </Label>
-          <input
+          <Input
             type="password"
             id="password"
+            name="password"
             placeholder="Enter your password"
-            className="border border-gray-300 px-4 py-2 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none transition"
+            error={state?.fieldErrors?.password}
           />
         </div>
 
-        <button
-          type="submit"
-          className="bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition"
-        >
-          Log In
-        </button>
+        {state?.error && (
+          <div className="text-red-600 text-sm text-center mb-2">
+            {state.error}
+          </div>
+        )}
+
+        <Button type="submit">Log In</Button>
       </form>
 
       <p className="text-center text-gray-500 text-sm mt-4">
