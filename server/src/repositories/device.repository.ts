@@ -57,3 +57,47 @@ export const deleteDevice = async (id: string, tenant_id: string) => {
 
   return device;
 };
+
+export const storePairingCode = async (
+  id: string,
+  tenant_id: string,
+  pairing_key: string,
+  expire_at: Date | undefined,
+) => {
+  const [device] = await db
+    .update(devices)
+    .set({
+      pairing_code: pairing_key,
+      pairing_expires_at: expire_at ?? null,
+      updated_at: new Date(),
+    })
+    .where(and(eq(devices.id, id), eq(devices.tenant_id, tenant_id)))
+    .returning();
+  return device;
+};
+
+export const findDeviceByPairingCode = async (code: string) => {
+  const [device] = await db
+    .select()
+    .from(devices)
+    .where(eq(devices.pairing_code, code));
+  return device;
+};
+
+export const storeTokenOfDevice = async (
+  id: string,
+  tenant_id: string,
+  token: string,
+) => {
+  const [device] = await db
+    .update(devices)
+    .set({
+      device_token: token,
+      pairing_code: null,
+      pairing_expires_at: null,
+      updated_at: new Date(),
+    })
+    .where(and(eq(devices.id, id), eq(devices.tenant_id, tenant_id)))
+    .returning();
+  return device;
+};

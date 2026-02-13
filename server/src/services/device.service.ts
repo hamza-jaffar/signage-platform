@@ -1,11 +1,16 @@
+import { devices } from "@database/migrations/devices";
 import {
   createDevice,
   deleteDevice,
+  storePairingCode,
   getDeviceById,
   getDevices,
   updateDevice,
+  findDeviceByPairingCode,
+  storeTokenOfDevice,
 } from "@repositories/device.repository";
 import { deviceRequest } from "@schemas/device.schema";
+import { createHmac, createPairingCode, createToken } from "@utils/heplers";
 import { logger } from "@utils/logger";
 import { Request } from "express";
 
@@ -68,6 +73,73 @@ export const destory = async (id: string, tenant_id: string) => {
     return response;
   } catch (error: any) {
     logger.error(`Error fetching device: ${error.message}`);
+    throw error;
+  }
+};
+
+export const generatePairingCode = async (
+  id: string,
+  tenant_id: string,
+  expire_at: Date | undefined,
+) => {
+  try {
+    const code = createPairingCode();
+    const hashedPairingKey = createHmac(code, process.env.PAIRING_SECRET!);
+
+    const result = await storePairingCode(
+      id,
+      tenant_id,
+      hashedPairingKey,
+      expire_at,
+    );
+
+    return {
+      code: code,
+      result: result,
+    };
+  } catch (error: any) {
+    logger.error(`Error generate pairing key for device: ${error.message}`);
+    throw error;
+  }
+};
+
+export const verifyPairingCode = async (code: string) => {
+  try {
+    // Find the device
+    const device = await findDeviceByPairingCode(
+      createHmac(code, process.env.PAIRING_SECRET!),
+    );
+    if (
+      device.pairing_expires_at &&
+      device.pairing_expires_at.getTime() < Date.now()
+    ) {
+      // Return false if expired
+      return {
+        status: false,
+        message:
+          "Code is Expired!, Please generate the new code to link this device.",
+      };
+    }
+    const expireAt = device.pairing_expires_at ?? null; // null means no expiry
+    const token = createToken(expireAt);
+    const hashedToken = createHmac(token, process.env.TOKEN_SECRET!);
+
+    const result = await storeTokenOfDevice(
+      device.id,
+      device.tenant_id,
+      hashedToken,
+    );
+
+    // Return true if success
+    return {
+      status: true,
+      data: {
+        token: token,
+        device: result,
+      },
+    };
+  } catch (error: any) {
+    logger.error(`Error fetching device by pairing code: ${error.message}`);
     throw error;
   }
 };

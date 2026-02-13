@@ -36,7 +36,7 @@ export const devices = pgTable(
     last_seen: timestamp("last_seen", { withTimezone: true }),
 
     // Pairing system
-    pairing_code: varchar("pairing_code", { length: 10 }),
+    pairing_code: text("pairing_code").unique(),
     pairing_expires_at: timestamp("pairing_expires_at", {
       withTimezone: true,
     }),
