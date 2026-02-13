@@ -3,14 +3,48 @@
 import Label from "@/components/ui/label";
 
 import { SignupAction } from "./action";
-import React from "react";
+import React, { useEffect } from "react";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { showSuccessToast, showErrorToast } from "@/utils/toastHelper";
+import { localStorageHelper } from "@/utils/localStorageHelper";
 
-const initialState = { error: null };
+export type SignupState = {
+  error?: string;
+  fieldErrors?: {
+    email?: string;
+    password?: string;
+  };
+  response?: any;
+};
+
+const initialState: SignupState = {
+  error: "",
+  fieldErrors: {
+    email: "",
+    password: "",
+  },
+  response: [],
+};
 
 const SignupPage = () => {
-  const [state, formAction] = React.useActionState(SignupAction, initialState);
+  const [state, formAction, isPending] = React.useActionState(
+    SignupAction,
+    initialState,
+  );
+  const router = useRouter();
+
+  useEffect(() => {
+    if (state?.error) {
+      showErrorToast(state.error);
+    } else if (state?.message) {
+      showSuccessToast(state.message);
+      localStorageHelper.set("token", state.token);
+      // TODO: Redirect to dashboard
+    }
+  }, [state, router]);
+
   return (
     <div className="w-full rounded-2xl shadow-xl">
       <h1 className="text-3xl font-bold text-center text-gray-800  dark:text-gray-200 mb-6">
@@ -30,7 +64,7 @@ const SignupPage = () => {
           />
         </div>
 
-        <div className="flex flex-col">
+        {/* <div className="flex flex-col">
           <Label htmlFor="username" className="mb-1 text-gray-600 font-medium">
             Username
           </Label>
@@ -40,7 +74,7 @@ const SignupPage = () => {
             name="username"
             placeholder="Choose a username"
           />
-        </div>
+        </div> */}
 
         <div className="flex flex-col">
           <Label htmlFor="email" className="mb-1 text-gray-600 font-medium">
@@ -86,7 +120,9 @@ const SignupPage = () => {
             {state.error}
           </div>
         )}
-        <Button type="submit">Sign Up</Button>
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "Signing Up..." : "Sign Up"}
+        </Button>
       </form>
 
       <p className="text-center text-gray-500 text-sm mt-4">

@@ -3,6 +3,7 @@
 import { localStorageHelper } from "@/utils/localStorageHelper";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
+import Button from "./ui/button";
 
 const NavBar = () => {
   const [isAuth, setIsAuth] = useState<boolean>();
@@ -15,24 +16,22 @@ const NavBar = () => {
     }
   }, []);
   return (
-    <>
-      {isAuth ? (
+    <div className="p-3">
+      {!isAuth ? (
         <div className="flex gap-2">
           <Link href="/auth/signup">
-            <button className="bg-amber-400 cursor-pointer hover:bg-amber-500 py-2 px-6 rounded-md text-black">
-              Sign up
-            </button>
+            <Button>Sign up</Button>
           </Link>
           <Link href="/auth/login">
-            <button className="bg-amber-400 cursor-pointer hover:bg-amber-500 py-2 px-6 rounded-md text-black">
-              Login
-            </button>
+            <Button>Login</Button>
           </Link>
         </div>
       ) : (
-        <></>
+        <div className="flex justify-end">
+          <Button>Dashboard</Button>
+        </div>
       )}
-    </>
+    </div>
   );
 };
 

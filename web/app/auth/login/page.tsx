@@ -45,6 +45,7 @@ const LoginPage = () => {
     ) {
       showSuccessToast(state.response.message);
       localStorageHelper.set("token", state.response.data.token);
+      // TODO: Redirect to dashboard
     }
   }, [state]);
 
