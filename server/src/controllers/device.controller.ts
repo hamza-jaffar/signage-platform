@@ -1,4 +1,8 @@
-import { deviceSchema } from "@schemas/device.schema";
+import {
+  deviceSchema,
+  generatePairingSchema,
+  verifyPairingCodeSchema,
+} from "@schemas/device.schema";
 import * as deviceService from "@services/device.service";
 import { logger } from "@utils/logger";
 import { Request, Response } from "express";
@@ -114,6 +118,73 @@ export const destory = async (req: Request, res: Response) => {
     logger.error(`Error deleting device: ${error.message}`);
     res.status(500).json({
       message: "Error deleting Device. Please try again later",
+    });
+  }
+};
+
+// Generate Paring Code
+export const generatePairingKey = async (req: Request, res: Response) => {
+  try {
+    const result = generatePairingSchema.safeParse(req.body);
+    const idParam = req.params.id;
+    const tenant_id = req.user?.tenant_id;
+
+    if (!result.success) {
+      logger.error("Generate Pairing Key validation failed");
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: result.error.flatten(),
+      });
+    }
+    if (Array.isArray(idParam)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const id = idParam;
+    if (!tenant_id) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const response = await deviceService.generatePairingCode(
+      id,
+      tenant_id,
+      result.data.expire_at,
+    );
+
+    return res.json(response);
+  } catch (error: any) {
+    logger.error(`Error generating paring secret for device: ${error.message}`);
+    res.status(500).json({
+      message:
+        "Error generating paring secret for Device. Please try again later",
+    });
+  }
+};
+
+// Verify Paring Code
+export const verifyPairingCode = async (req: Request, res: Response) => {
+  try {
+    const result = verifyPairingCodeSchema.safeParse(req.body);
+
+    if (!result.success) {
+      logger.error("Device verifing validation failed");
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: result.error.flatten(),
+      });
+    }
+
+    const verified = await deviceService.verifyPairingCode(result.data.code);
+
+    // Return response base on status
+    if (verified.status === true) {
+      return res.json(verified.data);
+    } else {
+      return res.sendStatus(401).json(verified.message);
+    }
+  } catch (error: any) {
+    logger.error(`Error verifing paring code for device: ${error.message}`);
+    res.status(500).json({
+      message: "Error verifing paring code for Device. Please try again later",
     });
   }
 };

@@ -25,7 +25,7 @@ app.get("/", async (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
-app.use("/api/device", authMiddleware, deviceRoutes);
+app.use("/api/device", deviceRoutes);
 
 const PORT = process.env.PORT || 5000;
 
