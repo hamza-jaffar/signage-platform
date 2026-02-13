@@ -109,9 +109,8 @@ export const verifyPairingCode = async (code: string) => {
     const device = await findDeviceByPairingCode(
       createHmac(code, process.env.PAIRING_SECRET!),
     );
-    // Verify the pairing code expire time
     if (
-      device.pairing_expires_at != null &&
+      device.pairing_expires_at &&
       device.pairing_expires_at.getTime() < Date.now()
     ) {
       // Return false if expired
@@ -121,8 +120,8 @@ export const verifyPairingCode = async (code: string) => {
           "Code is Expired!, Please generate the new code to link this device.",
       };
     }
-
-    const token = createToken();
+    const expireAt = device.pairing_expires_at ?? null; // null means no expiry
+    const token = createToken(expireAt);
     const hashedToken = createHmac(token, process.env.TOKEN_SECRET!);
 
     const result = await storeTokenOfDevice(

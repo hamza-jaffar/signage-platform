@@ -12,6 +12,7 @@ export const generatePairingSchema = z.object({
       message: "Expire At must be in future",
     })
     .optional(),
+  force: z.boolean().optional(),
 });
 
 export const verifyPairingCodeSchema = z.object({

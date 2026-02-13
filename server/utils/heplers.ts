@@ -10,6 +10,7 @@ export function createHmac(value: string, secret: string): string {
   return crypto.createHmac("sha256", secret).update(value).digest("hex");
 }
 
-export function createToken(): string {
-  return crypto.randomUUID();
+export function createToken(expire_at: Date | null): string {
+  const token = crypto.randomUUID();
+  return `${token}.${expire_at ? expire_at.getTime() : 0}`;
 }
