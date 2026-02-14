@@ -14,8 +14,6 @@ export function useFetch<T = any>(url: string, options?: UseFetchOptions) {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
-    console.log("URL: ", url)
-
     useEffect(() => {
         if (!url) return;
 
