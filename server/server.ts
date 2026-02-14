@@ -4,11 +4,20 @@ import dotenv from "dotenv";
 import authRoutes from "@routes/auth.routes";
 import rateLimit from "express-rate-limit";
 import deviceRoutes from "@routes/device.routes";
-import { authMiddleware } from "@middlewares/auth.middleware";
+import cors from "cors";
 
 dotenv.config();
 
 const app = express();
+
+app.use(
+  cors({
+    origin: [process.env.DASHBOARD_URL!, process.env.WEB_URL!],
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true, // allow sending cookies
+  }),
+);
 
 app.use(
   "/api/auth",
