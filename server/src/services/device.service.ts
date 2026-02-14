@@ -19,7 +19,12 @@ export const index = async (req: Request) => {
     const page = Number(req.query.page ?? 1);
     const pageSize = Number(req.query.limit ?? 10);
     const offset = (page - 1) * pageSize;
-    const response = await getDevices(pageSize, offset, req.user?.tenant_id);
+
+    const sortKey = (req.query.sort_key as string) ?? "created_at";
+    const sortOrder =
+      (req.query.sort_order as string) === "desc" ? "desc" : "asc";
+
+    const response = await getDevices(pageSize, offset, req.user?.tenant_id, sortKey, sortOrder);
     return response;
   } catch (error: any) {
     logger.error(`Error fetching devices list: ${error.message}`);
