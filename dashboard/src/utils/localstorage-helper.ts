@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export const localStorageHelper = {
     set(key: string, value: any) {
         if (typeof window !== "undefined") {
