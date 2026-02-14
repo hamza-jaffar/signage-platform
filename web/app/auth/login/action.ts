@@ -1,6 +1,6 @@
 "use server";
 
-import { LoginState } from "./page";
+import { LoginState } from "@/form_state/login-state";
 
 const SERVER_URL = process.env.SERVER_URL || "http://localhost:5000";
 
@@ -46,16 +46,18 @@ export const LoginAction = async (
           }
         }
 
-        return { fieldErrors: zodFieldErrors };
+        return {
+          fieldErrors: zodFieldErrors,
+          data: { email: email, password: password },
+        };
       }
 
       // 🔴 Normal JSON error
       return {
         error: data?.message || "Something went wrong",
+        data: { email: email, password: password },
       };
     }
-
-    console.log(data);
 
     // ✅ Success
     return {

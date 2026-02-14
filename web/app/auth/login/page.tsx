@@ -1,35 +1,26 @@
 "use client";
 
 import Label from "@/components/ui/label";
-
 import { LoginAction } from "./action";
-import { useEffect } from "react";
+import { useActionState, useEffect } from "react";
 import { showErrorToast, showSuccessToast } from "@/utils/toastHelper";
 import { localStorageHelper } from "@/utils/localStorageHelper";
-import React from "react";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
-
-export type LoginState = {
-  error?: string;
-  fieldErrors?: {
-    email?: string;
-    password?: string;
-  };
-  response?: any;
-};
-
-const initialState: LoginState = {
-  error: "",
-  fieldErrors: {
-    email: "",
-    password: "",
-  },
-  response: [],
-};
+import { useRouter, useSearchParams } from "next/navigation";
+import { initialLoginState } from "@/form_state/login-state";
+import { Loader2 } from "lucide-react";
+import { redirectToDashboard } from "@/utils/helper";
 
 const LoginPage = () => {
-  const [state, formAction] = React.useActionState(LoginAction, initialState);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirect_to");
+
+  const [state, formAction, isPending] = useActionState(
+    LoginAction,
+    initialLoginState,
+  );
 
   useEffect(() => {
     if (
@@ -39,15 +30,23 @@ const LoginPage = () => {
     ) {
       showErrorToast(state.error);
     }
+
     if (
       state?.response?.message === "Login successful" &&
       state?.response?.data?.token
     ) {
       showSuccessToast(state.response.message);
+
       localStorageHelper.set("token", state.response.data.token);
-      // TODO: Redirect to dashboard
+
+      if (redirectTo) {
+        redirectToDashboard(redirectTo, state.response.data.token);
+      } else {
+        const DASHBOARD_URL = process.env.NEXT_PUBLIC_DASHBOARD_BASE_URL!;
+        redirectToDashboard(DASHBOARD_URL, state.response.data.token);
+      }
     }
-  }, [state]);
+  }, [state, redirectTo, router]);
 
   return (
     <div className="w-full rounded-2xl shadow-xl">
@@ -66,6 +65,7 @@ const LoginPage = () => {
             name="email"
             placeholder="Enter your email"
             error={state?.fieldErrors?.email}
+            defaultValue={state.data?.email}
           />
         </div>
 
@@ -79,16 +79,14 @@ const LoginPage = () => {
             name="password"
             placeholder="Enter your password"
             error={state?.fieldErrors?.password}
+            defaultValue={state?.data?.password}
           />
         </div>
 
-        {state?.error && (
-          <div className="text-red-600 text-sm text-center mb-2">
-            {state.error}
-          </div>
-        )}
-
-        <Button type="submit">Log In</Button>
+        <Button type="submit" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin h-4 w-4 mr-q" />}
+          Log In
+        </Button>
       </form>
 
       <p className="text-center text-gray-500 text-sm mt-4">

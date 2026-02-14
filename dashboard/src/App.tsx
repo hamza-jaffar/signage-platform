@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { localStorageHelper } from "@/utils/localstorage-helper.ts";
-import { decodeToken } from "@/utils/jwt.ts";
+import {checkAuthentication} from "@/utils/check-authentication.ts";
 
 const App = () => {
   const [token] = useState<string | null>(() =>
@@ -8,10 +8,7 @@ const App = () => {
   );
 
   useEffect(() => {
-    if (token) {
-      const decoded = decodeToken(token);
-      console.log(decoded);
-    }
+      checkAuthentication(token)
   }, [token]);
 
   return (

@@ -3,35 +3,20 @@
 import Label from "@/components/ui/label";
 
 import { SignupAction } from "./action";
-import React, { useEffect } from "react";
+import { useActionState, useEffect } from "react";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { showSuccessToast, showErrorToast } from "@/utils/toastHelper";
 import { localStorageHelper } from "@/utils/localStorageHelper";
-
-export type SignupState = {
-  error?: string;
-  fieldErrors?: {
-    email?: string;
-    password?: string;
-  };
-  response?: any;
-};
-
-const initialState: SignupState = {
-  error: "",
-  fieldErrors: {
-    email: "",
-    password: "",
-  },
-  response: [],
-};
+import { initialSignupState } from "@/form_state/signup-state";
+import { Loader2 } from "lucide-react";
+import { redirectToDashboard } from "@/utils/helper";
 
 const SignupPage = () => {
-  const [state, formAction, isPending] = React.useActionState(
+  const [state, formAction, isPending] = useActionState(
     SignupAction,
-    initialState,
+    initialSignupState,
   );
   const router = useRouter();
 
@@ -41,7 +26,8 @@ const SignupPage = () => {
     } else if (state?.message) {
       showSuccessToast(state.message);
       localStorageHelper.set("token", state.token);
-      // TODO: Redirect to dashboard
+      const DASHBOARD_URL = process.env.NEXT_PUBLIC_DASHBOARD_BASE_URL!;
+      redirectToDashboard(DASHBOARD_URL, state.response.data.token);
     }
   }, [state, router]);
 
@@ -61,20 +47,10 @@ const SignupPage = () => {
             id="name"
             name="name"
             placeholder="Enter your full name"
+            error={state?.fieldErrors?.name}
+            defaultValue={state?.data?.name}
           />
         </div>
-
-        {/* <div className="flex flex-col">
-          <Label htmlFor="username" className="mb-1 text-gray-600 font-medium">
-            Username
-          </Label>
-          <Input
-            type="text"
-            id="username"
-            name="username"
-            placeholder="Choose a username"
-          />
-        </div> */}
 
         <div className="flex flex-col">
           <Label htmlFor="email" className="mb-1 text-gray-600 font-medium">
@@ -85,6 +61,8 @@ const SignupPage = () => {
             id="email"
             name="email"
             placeholder="Enter your email"
+            error={state?.fieldErrors?.email}
+            defaultValue={state?.data?.email}
           />
         </div>
 
@@ -97,6 +75,8 @@ const SignupPage = () => {
             id="password"
             name="password"
             placeholder="Create a password"
+            error={state?.fieldErrors?.password}
+            defaultValue={state?.data?.password}
           />
         </div>
 
@@ -112,6 +92,8 @@ const SignupPage = () => {
             id="confirm-password"
             name="confirm-password"
             placeholder="Confirm your password"
+            error={state?.fieldErrors?.confirm_password}
+            defaultValue={state?.data?.confirm_password}
           />
         </div>
 
@@ -121,7 +103,8 @@ const SignupPage = () => {
           </div>
         )}
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Signing Up..." : "Sign Up"}
+          {isPending && <Loader2 className="animate-spin h-4 w-4 mr-q" />}
+          Sign up
         </Button>
       </form>
 
