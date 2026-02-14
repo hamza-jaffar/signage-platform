@@ -2,8 +2,11 @@ import { useState, useMemo } from "react";
 import { useFetch } from "@/hooks/use-fetch.tsx";
 import type { DeviceTypes } from "@/types/device.ts";
 import { ChevronUp, ChevronDown } from "lucide-react";
+import {capitalize} from "@/utils/helpers.ts";
 
 const SERVER_BASE_URL = import.meta.env.VITE_SEVER_URL;
+
+// interface
 
 const DeviceTable = () => {
     /* -------------------- SERVER STATE -------------------- */
@@ -12,44 +15,30 @@ const DeviceTable = () => {
 
     /* -------------------- FRONTEND STATE -------------------- */
     const [search, setSearch] = useState("");
-    const [sortKey, setSortKey] = useState<keyof DeviceTypes | null>(null);
+    const [sortKey, setSortKey] = useState<keyof DeviceTypes | null>("created_at");
     const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
     /* -------------------- FETCH -------------------- */
     const { data, loading, error } = useFetch<{
-        data: DeviceTypes[];
+        devicesList: DeviceTypes[];
         total: number;
         last_page: number;
     }>(
-        `${SERVER_BASE_URL}/api/device/all?limit=${perPage}&page=${page}`,
+        `${SERVER_BASE_URL}/api/device/all?limit=${perPage}&page=${page}&sort_key=${sortKey}&sort_order=${sortDirection}`,
         { isProtected: true }
     );
 
     /* -------------------- FRONTEND SEARCH -------------------- */
     const filteredData = useMemo(() => {
-        if (!data?.data) return [];
+        if (!data?.devicesList) return [];
 
-        return data.data.filter((device) =>
+        return data.devicesList.filter((device) =>
             Object.values(device)
                 .join(" ")
                 .toLowerCase()
                 .includes(search.toLowerCase())
         );
     }, [data, search]);
-
-    /* -------------------- FRONTEND SORT -------------------- */
-    const sortedData = useMemo(() => {
-        if (!sortKey) return filteredData;
-
-        return [...filteredData].sort((a, b) => {
-            const aValue = a[sortKey];
-            const bValue = b[sortKey];
-
-            if (aValue < bValue) return sortDirection === "asc" ? -1 : 1;
-            if (aValue > bValue) return sortDirection === "asc" ? 1 : -1;
-            return 0;
-        });
-    }, [filteredData, sortKey, sortDirection]);
 
     const handleSort = (key: keyof DeviceTypes) => {
         if (sortKey === key) {
@@ -61,8 +50,6 @@ const DeviceTable = () => {
     };
 
     if (error) return <div>Error: {error}</div>;
-
-    console.log(data);
 
     return (
         <div className="space-y-4">
@@ -105,9 +92,9 @@ const DeviceTable = () => {
                             <th key={key} className="px-6 py-4 text-left">
                                 <button
                                     onClick={() => handleSort(key as keyof DeviceTypes)}
-                                    className="flex items-center gap-2"
+                                    className="flex items-center cursor-pointer gap-2"
                                 >
-                                    {key}
+                                    {capitalize(key)}
                                     {sortKey === key &&
                                         (sortDirection === "asc" ? (
                                             <ChevronUp className="w-4 h-4" />
@@ -131,7 +118,7 @@ const DeviceTable = () => {
                         </tr>
                     )}
 
-                    {sortedData.map((device, index) => (
+                    {filteredData.map((device, index) => (
                         <tr key={device.id} className="hover:bg-gray-50 transition">
                             <td className="px-6 py-4">
                                 {(page - 1) * perPage + index + 1}
