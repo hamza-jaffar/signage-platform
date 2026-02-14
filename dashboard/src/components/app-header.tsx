@@ -11,7 +11,6 @@ import type { BreadcrumbItem as BreadcrumbItemProps } from "@/types";
 import {Fragment} from "react";
 
 const AppHeader = ({ breadcrumbs }: { breadcrumbs?: BreadcrumbItemProps[] }) => {
-    console.log(breadcrumbs);
     return (
         <div className="border-b shadow-xl w-full bg-white p-2 rounded-lg flex items-center gap-4">
             <SidebarTrigger className="-ml-1 cursor-pointer" />

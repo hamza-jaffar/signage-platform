@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import {
-    LayoutDashboardIcon,
+    LayoutDashboardIcon, Monitor,
 } from "lucide-react"
 
 import {NavMain} from "@/components/nav-main"
@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/sidebar"
 import AppLogo from "@/components/app-logo.tsx";
 
-// This is sample data.
 const data = {
     user: {
         name: "shadcn",
@@ -28,8 +27,12 @@ const data = {
             title: "Dashboard",
             url: "/",
             icon: LayoutDashboardIcon,
-            isActive: true,
         },
+        {
+            title: "Devices",
+            url: "/devices/index",
+            icon: Monitor,
+        }
     ],
 }
 

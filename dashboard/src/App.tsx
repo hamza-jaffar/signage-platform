@@ -4,6 +4,7 @@ import {isAuthenticated, redirectToLoginPage} from "@/utils/user-authentication.
 import {Route, Routes} from "react-router-dom";
 import HomePage from "@/pages/home.tsx";
 import NotFoundPage from "@/pages/not-found.tsx";
+import DeviceIndex from "@/pages/device";
 
 const App = () => {
     const [token] = useState<string | null>(() =>
@@ -18,6 +19,7 @@ const App = () => {
     return (
         <Routes>
             <Route path="/" element={<HomePage />}/>
+            <Route path="/devices/index" element={<DeviceIndex />} />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );

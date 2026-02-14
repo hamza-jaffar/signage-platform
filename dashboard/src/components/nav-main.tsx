@@ -15,13 +15,11 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
-import {Link} from "react-router-dom";
-
-const currentPath = window.location.pathname;
+import {Link, useLocation} from "react-router-dom";
 
 export function NavMain({
-                            items,
-                        }: {
+    items,
+}: {
     items: {
         title: string
         url: string
@@ -33,6 +31,16 @@ export function NavMain({
         }[]
     }[]
 }) {
+    const location = useLocation();
+    const currentPath = location.pathname;
+
+    const isItemActive = (url: string, subItems?: { title: string; url: string }[]) => {
+        if (url === currentPath) return true;
+        if (subItems) {
+            return subItems.some((sub) => sub.url === currentPath);
+        }
+        return false;
+    };
     return (
         <SidebarGroup>
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
@@ -71,7 +79,7 @@ export function NavMain({
                             </Collapsible>
                         ) : (
                             <Link to={item.url}>
-                                <SidebarMenuButton className="cursor-pointer" isActive={currentPath === item.url} tooltip={item.title}>
+                                <SidebarMenuButton className="cursor-pointer" isActive={isItemActive(item.url)} tooltip={item.title}>
                                     {item.icon && <item.icon/>}
                                     <span>{item.title}</span>
                                 </SidebarMenuButton>

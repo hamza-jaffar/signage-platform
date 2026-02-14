@@ -8,8 +8,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-console.log("From Home", breadcrumbs);
-
 const HomePage = () => {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
