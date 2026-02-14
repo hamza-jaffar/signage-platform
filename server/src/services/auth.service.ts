@@ -27,13 +27,7 @@ export const signup = async (data: signupRequest) => {
       throw new Error("Email already exists");
     }
 
-    let tenantName;
-
-    if (data.tenant_name) {
-      tenantName = data.tenant_name;
-    } else {
-      tenantName = data.name;
-    }
+    const tenantName = data.name;
 
     const tenant = await createTenant({
       name: tenantName,
@@ -43,13 +37,7 @@ export const signup = async (data: signupRequest) => {
 
     const passwordHash = await bcrypt.hash(data.password, 10);
 
-    let username;
-
-    if (!data.username) {
-      username = data.email.split("@")[0];
-    } else {
-      username = data.username;
-    }
+    const username = data.email.split("@")[0];
 
     const user = await createUser({
       tenant_id: tenant.id,
