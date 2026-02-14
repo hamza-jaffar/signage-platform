@@ -2,24 +2,26 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { localStorageHelper } from "@/utils/localStorageHelper";
 import { Loader2 } from "lucide-react";
+import { getValidToken } from "@/utils/auth";
+import { redirectToDashboard } from "@/utils/helper";
 
 const AuthLayout = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
-    const token = localStorageHelper.get("token");
+    const token = getValidToken();
 
     if (token) {
-      router.replace("/");
-    } else {
-      setCheckingAuth(false);
+      const url = process.env.NEXT_PUBLIC_DASHBOARD_BASE_URL!;
+      redirectToDashboard(url, token);
+      return;
     }
+
+    setCheckingAuth(false);
   }, [router]);
 
-  // 🔹 Show loading while checking
   if (checkingAuth) {
     return (
       <section className="w-screen h-screen flex justify-center items-center">
