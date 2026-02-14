@@ -1,6 +1,9 @@
 import {useEffect, useState} from "react";
 import {localStorageHelper} from "@/utils/localstorage-helper.ts";
 import {isAuthenticated, redirectToLoginPage} from "@/utils/user-authentication.ts";
+import {Route, Routes} from "react-router-dom";
+import HomePage from "@/pages/home.tsx";
+import NotFoundPage from "@/pages/not-found.tsx";
 
 const App = () => {
     const [token] = useState<string | null>(() =>
@@ -13,9 +16,10 @@ const App = () => {
     }, [token]);
 
     return (
-        <div className="h-screen w-screen p-2">
-            <h1 className="text-red-500 underline text-xs">{token}</h1>
-        </div>
+        <Routes>
+            <Route path="/" element={<HomePage />}/>
+            <Route path="*" element={<NotFoundPage />} />
+        </Routes>
     );
 };
 
