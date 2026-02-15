@@ -1,11 +1,10 @@
 import AppLayout from "@/layouts/app-layout.tsx";
-import DeviceTable from "@/tables/device-table.tsx";
+import DeviceDataTable from "@/tables/devices/data-table.tsx";
 
 const DeviceIndex = () => {
-
     return (
         <AppLayout>
-            <DeviceTable/>
+            <DeviceDataTable/>
         </AppLayout>
     )
 }
