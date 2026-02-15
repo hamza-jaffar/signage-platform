@@ -70,6 +70,41 @@ const DeviceDataTable = () => {
         setOpenAlertModal(true);
     };
 
+    const handleDelete = async (device: DeviceTypes) => {
+        if (!device?.id) {
+            toast.error("Invalid device selected.");
+            return;
+        }
+
+        // optimistic remove
+        const previous = devices;
+        setDevices(prev => prev.filter(d => d.id !== device.id));
+
+        try {
+            const response = await fetch(
+                `${SERVER_BASE_URL}/api/device/delete/${device.id}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${localStorageHelper.get("token")}`,
+                    },
+                }
+            );
+
+            if (!response.ok) throw new Error();
+
+            toast.success("Device deleted successfully.");
+        } catch (error) {
+            console.log(error);
+            // rollback if failed
+            setDevices(previous);
+            toast.error("Delete failed. Restored device.");
+        } finally {
+            setSelectedDevice(undefined);
+        }
+    };
+
+
     const onFormSubmit = async (device: DeviceTypes, mode: "create" | "edit") => {
         try {
             if (mode === "edit" && !selectedDevice) {
@@ -78,7 +113,6 @@ const DeviceDataTable = () => {
             }
 
             const url = mode === "create" ? `${SERVER_BASE_URL}/api/device/store` : `${SERVER_BASE_URL}/api/device/edit/${selectedDevice?.id}`
-
             const response = await fetch(url, {
               method: mode === "create" ? "POST" : "PUT",
               headers: {
@@ -112,6 +146,8 @@ const DeviceDataTable = () => {
 
         } catch (error){
             console.error(error);
+        } finally {
+            setSelectedDevice(undefined);
         }
     };
 
@@ -217,7 +253,7 @@ const DeviceDataTable = () => {
                             : !loading && (
                             <TableRow>
                                 <TableCell
-                                    colSpan={DeviceColumnDef.length}
+                                    colSpan={4}
                                     className="text-center py-8 text-muted-foreground"
                                 >
                                     No results found
@@ -264,7 +300,7 @@ const DeviceDataTable = () => {
             )}
             {openAlertModal && selectedDevice && (
                 <AlertModal open={openAlertModal} onOpenChange={closeModal} title="Are you sure?"
-                            description="Are you sure you want to delete this device. This action can not be undone."/>
+                            description="Are you sure you want to delete this device. This action can not be undone." action={() => handleDelete(selectedDevice)}/>
             )}
         </div>
     );
