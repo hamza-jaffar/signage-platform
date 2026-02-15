@@ -1,7 +1,7 @@
 import { db } from "@database/index";
 import { devices, DeviceType } from "@database/migrations/devices";
 import { deviceRequest } from "@schemas/device.schema";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
 
 export const getDevices = async (
   page_size: number,
@@ -9,15 +9,29 @@ export const getDevices = async (
   tenant_id: string,
   sort_key: string,
   short_order: "desc" | "asc",
+  search: string
 ) => {
 
   // @ts-expect-error
   const order = short_order === "desc" ? desc(devices[sort_key]) : asc(devices[sort_key]);
 
+  let whereCondition = eq(devices.tenant_id, tenant_id);
+
+    if (search && search.length > 2) {
+    const searchCondition = or(
+      ilike(devices.name, `%${search}%`),
+      ilike(devices.location, `%${search}%`),
+      ilike(devices.status, `%${search}%`)
+    );
+
+    // @ts-ignore
+    whereCondition = and(whereCondition, searchCondition);
+  }
+
   const devicesList = await db
     .select()
     .from(devices)
-    .where(eq(devices.tenant_id, tenant_id))
+    .where(whereCondition)
     .limit(page_size)
     .offset(offset)
     .orderBy(order);
