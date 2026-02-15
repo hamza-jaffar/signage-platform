@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import {
-    LayoutDashboardIcon, Monitor,
+    LayoutDashboardIcon, MonitorSmartphone,
 } from "lucide-react"
 
 import {NavMain} from "@/components/nav-main"
@@ -31,7 +31,7 @@ const data = {
         {
             title: "Devices",
             url: "/devices/index",
-            icon: Monitor,
+            icon: MonitorSmartphone,
         }
     ],
 }

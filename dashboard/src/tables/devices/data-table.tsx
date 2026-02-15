@@ -1,28 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
-import type { DeviceTypes } from "@/types/device.ts";
-import { useFetch } from "@/hooks/use-fetch.tsx";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table.tsx";
-import {
-    flexRender,
-    getCoreRowModel,
-    type SortingState,
-    useReactTable,
-} from "@tanstack/react-table";
-import { DeviceColumnDef } from "@/tables/devices/columns.tsx";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import {useEffect, useMemo, useState} from "react";
+import type {DeviceTypes} from "@/types/device.ts";
+import {useFetch} from "@/hooks/use-fetch.tsx";
+import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow,} from "@/components/ui/table.tsx";
+import {flexRender, getCoreRowModel, type SortingState, useReactTable,} from "@tanstack/react-table";
+import {DeviceColumnDef} from "@/tables/devices/columns.tsx";
+import {Input} from "@/components/ui/input";
+import {Button} from "@/components/ui/button";
+import {ChevronDown, ChevronUp, Loader2, PlusCircle} from "lucide-react";
+import DeviceModal from "@/modals/devices/device-modal.tsx";
+import {AlertModal} from "@/modals/alert-modal.tsx";
+import {localStorageHelper} from "@/utils/localstorage-helper.ts";
+import {toast} from "sonner";
 
 const SERVER_BASE_URL = import.meta.env.VITE_SEVER_URL;
 
-/* ------------------ Debounce Hook ------------------ */
 function useDebounce<T>(value: T, delay = 500): T {
     const [debounced, setDebounced] = useState(value);
 
@@ -33,28 +24,31 @@ function useDebounce<T>(value: T, delay = 500): T {
 
     return debounced;
 }
-/* --------------------------------------------------- */
 
 const DeviceDataTable = () => {
-    const [page, setPage] = useState(1);
-    const [perPage] = useState(10);
-    const [search, setSearch] = useState("");
+    const [page, setPage] = useState<number>(1);
+    const [perPage] = useState<number>(10);
+    const [search, setSearch] = useState<string>("");
     const debouncedSearch = useDebounce(search, 500);
+    const [openDeviceModal, setOpenDeviceModal] = useState<boolean>(false);
+    const [selectedDevice, setSelectedDevice] = useState<DeviceTypes>();
+    const [openAlertModal, setOpenAlertModal] = useState<boolean>(false);
+    const [devices, setDevices] = useState<DeviceTypes[]>([]);
 
     const [sorting, setSorting] = useState<SortingState>([
-        { id: "created_at", desc: false },
+        {id: "created_at", desc: false},
     ]);
 
     const sortKey = sorting[0]?.id ?? "created_at";
     const sortDirection = sorting[0]?.desc ? "desc" : "asc";
 
-    const { data, loading } = useFetch<{
+    const {data, loading} = useFetch<{
         devicesList: DeviceTypes[];
         total: number;
         last_page: number;
     }>(
         `${SERVER_BASE_URL}/api/device/all?limit=${perPage}&page=${page}&search=${debouncedSearch}&sort_key=${sortKey}&sort_order=${sortDirection}`,
-        { isProtected: true }
+        {isProtected: true},
     );
 
     const totalPages = useMemo(() => {
@@ -66,37 +60,111 @@ const DeviceDataTable = () => {
         setPage(1);
     }, [debouncedSearch]);
 
+    const onEdit = (device: DeviceTypes) => {
+        setSelectedDevice(device);
+        setOpenDeviceModal(true);
+    };
+
+    const onDelete = (device: DeviceTypes) => {
+        setSelectedDevice(device);
+        setOpenAlertModal(true);
+    };
+
+    const onFormSubmit = async (device: DeviceTypes, mode: "create" | "edit") => {
+        try {
+            if (mode === "edit" && !selectedDevice) {
+                toast.error("Something went wrong. Please try again.");
+                return;
+            }
+
+            const url = mode === "create" ? `${SERVER_BASE_URL}/api/device/store` : `${SERVER_BASE_URL}/api/device/edit/${selectedDevice?.id}`
+
+            const response = await fetch(url, {
+              method: mode === "create" ? "POST" : "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorageHelper.get("token")}`,
+              },
+              body: JSON.stringify(device),
+            });
+            if (!response.ok) {
+              throw new Error("Failed to create device");
+            }
+            const result =  await response.json();
+
+            if (!result) {
+                toast.error("Invalid server response.");
+                return;
+            }
+
+            toast.success(mode == "create" ? "Device created successfully." : "Device created successfully.");
+
+            // This make sure that base on request updated data reflect in table
+            if (mode === "create") {
+                setDevices((prev) => [result, ...prev]);
+            } else {
+                setDevices((prev) =>
+                    prev.map((d) =>
+                        d.id === result.id ? result : d
+                    )
+                );
+            }
+
+        } catch (error){
+            console.error(error);
+        }
+    };
+
+    const closeModal = () => {
+        setOpenDeviceModal(false);
+        setOpenAlertModal(false);
+        setSelectedDevice(undefined);
+    }
+
     const table = useReactTable({
-        data: data?.devicesList ?? [],
-        columns: DeviceColumnDef,
-        state: { sorting },
+        data: devices ?? [],
+        columns: DeviceColumnDef({onEdit, onDelete}),
+        state: {sorting},
         manualSorting: true,
         onSortingChange: setSorting,
         getCoreRowModel: getCoreRowModel(),
     });
 
+    useEffect(() => {
+        if (data?.devicesList) {
+            setDevices(data.devicesList);
+        }
+    }, [data?.devicesList]);
+
     return (
         <div className="space-y-4">
             {/* 🔍 Search */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row items-center justify-between">
                 <Input
                     placeholder="Search devices..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="max-w-sm transition-all duration-200"
+                    className="w-full sm:max-w-sm  transition-all duration-200"
                 />
+                <Button
+                    className=" w-full sm:w-fit flex items-center cursor-pointer"
+                    onClick={() => setOpenDeviceModal(!openDeviceModal)}
+                >
+                    <PlusCircle/> Add New Device
+                </Button>
             </div>
 
-            {/* 📋 Table */}
             <div className="relative overflow-hidden rounded-md border">
-                {/* Smooth Loading Overlay */}
                 {loading && (
-                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/60 backdrop-blur-sm transition-all">
-                        <Loader2 className="animate-spin size-6 text-muted-foreground" />
+                    <div
+                        className="absolute inset-0 z-10 flex items-center justify-center bg-white/60 backdrop-blur-sm transition-all">
+                        <Loader2 className="animate-spin size-6 text-muted-foreground"/>
                     </div>
                 )}
 
-                <Table className={`transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}>
+                <Table
+                    className={`transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
+                >
                     <TableHeader>
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id}>
@@ -115,15 +183,13 @@ const DeviceDataTable = () => {
                                                 ? null
                                                 : flexRender(
                                                     header.column.columnDef.header,
-                                                    header.getContext()
+                                                    header.getContext(),
                                                 )}
 
                                             {{
-                                                asc: <ChevronUp className="size-4" />,
-                                                desc: <ChevronDown className="size-4" />,
-                                            }[
-                                                header.column.getIsSorted() as "asc" | "desc"
-                                                ] ?? null}
+                                                asc: <ChevronUp className="size-4"/>,
+                                                desc: <ChevronDown className="size-4"/>,
+                                            }[header.column.getIsSorted() as "asc" | "desc"] ?? null}
                                         </div>
                                     </TableHead>
                                 ))}
@@ -132,8 +198,8 @@ const DeviceDataTable = () => {
                     </TableHeader>
 
                     <TableBody>
-                        {table.getRowModel().rows.length ? (
-                            table.getRowModel().rows.map((row) => (
+                        {table.getRowModel().rows.length
+                            ? table.getRowModel().rows.map((row) => (
                                 <TableRow
                                     key={row.id}
                                     className="transition-colors hover:bg-muted/50"
@@ -142,23 +208,21 @@ const DeviceDataTable = () => {
                                         <TableCell key={cell.id}>
                                             {flexRender(
                                                 cell.column.columnDef.cell,
-                                                cell.getContext()
+                                                cell.getContext(),
                                             )}
                                         </TableCell>
                                     ))}
                                 </TableRow>
                             ))
-                        ) : (
-                            !loading && (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={DeviceColumnDef.length}
-                                        className="text-center py-8 text-muted-foreground"
-                                    >
-                                        No results found
-                                    </TableCell>
-                                </TableRow>
-                            )
+                            : !loading && (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={DeviceColumnDef.length}
+                                    className="text-center py-8 text-muted-foreground"
+                                >
+                                    No results found
+                                </TableCell>
+                            </TableRow>
                         )}
                     </TableBody>
                 </Table>
@@ -188,6 +252,20 @@ const DeviceDataTable = () => {
                     </Button>
                 </div>
             </div>
+
+            {openDeviceModal && (
+                <DeviceModal
+                    open={openDeviceModal}
+                    initialValue={selectedDevice}
+                    mode={selectedDevice ? "edit" : "create"}
+                    onOpenChange={closeModal}
+                    onSubmit={onFormSubmit}
+                />
+            )}
+            {openAlertModal && selectedDevice && (
+                <AlertModal open={openAlertModal} onOpenChange={closeModal} title="Are you sure?"
+                            description="Are you sure you want to delete this device. This action can not be undone."/>
+            )}
         </div>
     );
 };
