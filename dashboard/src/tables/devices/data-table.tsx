@@ -9,7 +9,7 @@ import {Button} from "@/components/ui/button";
 import {ChevronDown, ChevronUp, Loader2, PlusCircle} from "lucide-react";
 import DeviceModal from "@/modals/devices/device-modal.tsx";
 import {AlertModal} from "@/modals/alert-modal.tsx";
-import {localStorageHelper} from "@/utils/localstorage-helper.ts";
+import {localStorageHelper} from "@/lib/localstorage-helper.ts";
 import {toast} from "sonner";
 import ConnectDeviceModal from "@/modals/devices/connect-device.tsx";
 import ShowCodeModal from "@/modals/devices/show-code-modal.tsx";

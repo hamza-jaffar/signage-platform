@@ -9,7 +9,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
     {
         title: "Devices",
-        href: "/devices",
+        href: "/devices/index",
     }
 ]
 

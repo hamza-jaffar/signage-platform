@@ -1,11 +1,12 @@
 import {useEffect, useState} from "react";
-import {localStorageHelper} from "@/utils/localstorage-helper.ts";
-import {isAuthenticated, redirectToLoginPage} from "@/utils/user-authentication.ts";
+import {localStorageHelper} from "@/lib/localstorage-helper.ts";
+import {isAuthenticated, redirectToLoginPage} from "@/lib/user-authentication.ts";
 import {Route, Routes} from "react-router-dom";
 import HomePage from "@/pages/home.tsx";
 import NotFoundPage from "@/pages/not-found.tsx";
 import DeviceIndex from "@/pages/device";
 import {Toaster} from "@/components/ui/sonner.tsx";
+import DeviceShow from "@/pages/device/show.tsx";
 
 const App = () => {
     const [token] = useState<string | null>(() =>
@@ -20,8 +21,9 @@ const App = () => {
     return (
         <div>
             <Routes>
-                <Route path="/" element={<HomePage />}/>
+                <Route index element={<HomePage />}/>
                 <Route path="/devices/index" element={<DeviceIndex />} />
+                <Route path="/devices/:id" element={<DeviceShow />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Routes>
             <Toaster richColors />

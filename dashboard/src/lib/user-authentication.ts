@@ -1,5 +1,5 @@
-import { decodeToken, isTokenExpired } from "@/utils/jwt";
-import { localStorageHelper } from "@/utils/localstorage-helper";
+import { decodeToken, isTokenExpired } from "@/lib/jwt.ts";
+import { localStorageHelper } from "@/lib/localstorage-helper.ts";
 
 const VITE_APP_URL = import.meta.env.VITE_MAIN_APP_URL;
 const SERVER_URL = import.meta.env.VITE_SEVER_URL;

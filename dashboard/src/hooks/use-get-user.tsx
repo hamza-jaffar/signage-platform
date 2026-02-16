@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import {useEffect, useState} from "react";
-import {localStorageHelper} from "@/utils/localstorage-helper.ts";
+import {localStorageHelper} from "@/lib/localstorage-helper.ts";
 import type {User} from "@/types/auth";
-import {decodeToken} from "@/utils/jwt.ts";
+import {decodeToken} from "@/lib/jwt.ts";
 
 function getLocalStorageUser(): User | undefined {
     const user = localStorageHelper.get("user");
