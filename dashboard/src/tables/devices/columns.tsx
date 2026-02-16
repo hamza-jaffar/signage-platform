@@ -1,17 +1,19 @@
 import type {ColumnDef} from "@tanstack/react-table";
 import type {DeviceTypes} from "@/types/device.ts";
 import {Button} from "@/components/ui/button";
-import {Pencil, Trash2} from "lucide-react";
+import {MonitorSmartphone, Pencil, Trash2} from "lucide-react";
 
 interface Props {
     onEdit: (device: DeviceTypes) => void;
     onDelete?: (device: DeviceTypes) => void;
+    onConnectDevice: (device: DeviceTypes) => void;
 }
 
 export const DeviceColumnDef = ({
-                                    onEdit,
-                                    onDelete,
-                                }: Props): ColumnDef<DeviceTypes>[] => [
+    onEdit,
+    onDelete,
+    onConnectDevice
+}: Props): ColumnDef<DeviceTypes>[] => [
     {
         accessorKey: "name",
         header: "Name",
@@ -47,9 +49,21 @@ export const DeviceColumnDef = ({
         ),
         cell: ({row}) => {
             const device = row.original;
+            const token = row.original.device_token;
 
             return (
                 <div className="flex items-center justify-end gap-2">
+                    {!token && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="cursor-pointer"
+                            onClick={() => onConnectDevice(device)}
+                        >
+                            <MonitorSmartphone className="h-4 w-4 mr-1"/>
+                            Device
+                        </Button>
+                    )}
                     <Button
                         size="sm"
                         variant="outline"

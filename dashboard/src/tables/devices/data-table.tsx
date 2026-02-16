@@ -11,6 +11,8 @@ import DeviceModal from "@/modals/devices/device-modal.tsx";
 import {AlertModal} from "@/modals/alert-modal.tsx";
 import {localStorageHelper} from "@/utils/localstorage-helper.ts";
 import {toast} from "sonner";
+import ConnectDeviceModal from "@/modals/devices/connect-device.tsx";
+import ShowCodeModal from "@/modals/devices/show-code-modal.tsx";
 
 const SERVER_BASE_URL = import.meta.env.VITE_SEVER_URL;
 
@@ -34,6 +36,9 @@ const DeviceDataTable = () => {
     const [selectedDevice, setSelectedDevice] = useState<DeviceTypes>();
     const [openAlertModal, setOpenAlertModal] = useState<boolean>(false);
     const [devices, setDevices] = useState<DeviceTypes[]>([]);
+    const [openConnectDeviceModal, setOpenConnectDeviceModal] = useState<boolean>(false);
+    const [pairingCode, setParingCode] = useState<string>("");
+    const [openShowCodeModal, setOpenShowCodeModal] = useState<boolean>(false);
 
     const [sorting, setSorting] = useState<SortingState>([
         {id: "created_at", desc: false},
@@ -70,6 +75,11 @@ const DeviceDataTable = () => {
         setOpenAlertModal(true);
     };
 
+    const onConnectDevice = (device: DeviceTypes) => {
+        setSelectedDevice(device);
+        setOpenConnectDeviceModal(true);
+    }
+
     const handleDelete = async (device: DeviceTypes) => {
         if (!device?.id) {
             toast.error("Invalid device selected.");
@@ -96,14 +106,12 @@ const DeviceDataTable = () => {
             toast.success("Device deleted successfully.");
         } catch (error) {
             console.log(error);
-            // rollback if failed
             setDevices(previous);
             toast.error("Delete failed. Restored device.");
         } finally {
             setSelectedDevice(undefined);
         }
     };
-
 
     const onFormSubmit = async (device: DeviceTypes, mode: "create" | "edit") => {
         try {
@@ -151,15 +159,73 @@ const DeviceDataTable = () => {
         }
     };
 
+    const handleGeneratePairingCode = async (
+        device: DeviceTypes,
+        data: { expire_at: Date | null }
+    ) => {
+        try {
+            if (!device?.id) {
+                toast.error("Invalid device selected.");
+                return;
+            }
+
+            let formattedExpireAt: string | null = null;
+
+            if (data?.expire_at) {
+                const date = new Date(data.expire_at);
+
+                // Format as MM/DD/YYYY
+                formattedExpireAt = date.toLocaleDateString("en-US", {
+                    month: "numeric",
+                    day: "numeric",
+                    year: "numeric",
+                });
+            }
+
+            const url = `${SERVER_BASE_URL}/api/device/generate-paring-code/${device.id}`;
+
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorageHelper.get("token")}`,
+                },
+                body: JSON.stringify({
+                    expire_at: formattedExpireAt,
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to create device");
+            }
+
+            const result = await response.json();
+
+            if (!result) {
+                toast.error("Invalid server response.");
+                return;
+            }
+
+            setParingCode(result.code);
+            setOpenShowCodeModal(true);
+        } catch (error) {
+            console.error(error);
+            toast.error("Something went wrong.");
+        } finally {
+            setSelectedDevice(undefined);
+        }
+    };
+
     const closeModal = () => {
         setOpenDeviceModal(false);
         setOpenAlertModal(false);
+        setOpenConnectDeviceModal(false);
         setSelectedDevice(undefined);
     }
 
     const table = useReactTable({
         data: devices ?? [],
-        columns: DeviceColumnDef({onEdit, onDelete}),
+        columns: DeviceColumnDef({onEdit, onDelete, onConnectDevice}),
         state: {sorting},
         manualSorting: true,
         onSortingChange: setSorting,
@@ -301,6 +367,12 @@ const DeviceDataTable = () => {
             {openAlertModal && selectedDevice && (
                 <AlertModal open={openAlertModal} onOpenChange={closeModal} title="Are you sure?"
                             description="Are you sure you want to delete this device. This action can not be undone." action={() => handleDelete(selectedDevice)}/>
+            )}
+            {openConnectDeviceModal && selectedDevice && (
+                <ConnectDeviceModal open={openConnectDeviceModal} onOpenChange={closeModal} device={selectedDevice} onSubmit={handleGeneratePairingCode} />
+            )}
+            {openShowCodeModal && pairingCode && (
+                <ShowCodeModal open={openShowCodeModal} onOpenChange={() => setOpenShowCodeModal(false)} code={pairingCode} />
             )}
         </div>
     );
