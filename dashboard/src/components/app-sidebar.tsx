@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+    Image,
     LayoutDashboardIcon, MonitorSmartphone,
 } from "lucide-react"
 
@@ -27,6 +28,11 @@ const data = {
             title: "Devices",
             url: "/devices/index",
             icon: MonitorSmartphone,
+        },
+        {
+            title: "Gallery",
+            url: "/gallery",
+            icon: Image,
         }
     ],
 }

@@ -7,6 +7,7 @@ import NotFoundPage from "@/pages/not-found.tsx";
 import DeviceIndex from "@/pages/device";
 import {Toaster} from "@/components/ui/sonner.tsx";
 import DeviceShow from "@/pages/device/show.tsx";
+import GalleryIndex from "@/pages/gallery";
 
 const App = () => {
     const [token] = useState<string | null>(() =>
@@ -24,6 +25,7 @@ const App = () => {
                 <Route index element={<HomePage />}/>
                 <Route path="/devices/index" element={<DeviceIndex />} />
                 <Route path="/devices/:id" element={<DeviceShow />} />
+                <Route path="/gallery" element={<GalleryIndex />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Routes>
             <Toaster richColors />
