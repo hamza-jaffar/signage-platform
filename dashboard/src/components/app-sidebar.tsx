@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+    Image,
     LayoutDashboardIcon, MonitorSmartphone,
 } from "lucide-react"
 
@@ -17,11 +18,6 @@ import {
 import AppLogo from "@/components/app-logo.tsx";
 
 const data = {
-    user: {
-        name: "shadcn",
-        email: "m@example.com",
-        avatar: "/avatars/shadcn.jpg",
-    },
     navMain: [
         {
             title: "Dashboard",
@@ -32,6 +28,11 @@ const data = {
             title: "Devices",
             url: "/devices/index",
             icon: MonitorSmartphone,
+        },
+        {
+            title: "Gallery",
+            url: "/gallery",
+            icon: Image,
         }
     ],
 }
@@ -46,7 +47,7 @@ export function AppSidebar({...props}: React.ComponentProps<typeof Sidebar>) {
                 <NavMain items={data.navMain}/>
             </SidebarContent>
             <SidebarFooter>
-                <NavUser user={data.user}/>
+                <NavUser />
             </SidebarFooter>
             <SidebarRail/>
         </Sidebar>

@@ -2,6 +2,8 @@ import type {ColumnDef} from "@tanstack/react-table";
 import type {DeviceTypes} from "@/types/device.ts";
 import {Button} from "@/components/ui/button";
 import {MonitorSmartphone, Pencil, Trash2} from "lucide-react";
+import {Link} from "react-router-dom";
+import {getDeviceStatus} from "@/lib/helpers.ts";
 
 interface Props {
     onEdit: (device: DeviceTypes) => void;
@@ -17,6 +19,14 @@ export const DeviceColumnDef = ({
     {
         accessorKey: "name",
         header: "Name",
+        cell: ({row}) => {
+            const name = row.original.name;
+            const id = row.original.id;
+
+            return (
+                <Link to={`/devices/${id}`} className="hover:underline" >{name}</Link>
+            )
+        }
     },
     {
         accessorKey: "location",
@@ -26,8 +36,15 @@ export const DeviceColumnDef = ({
         accessorKey: "status",
         header: "Status",
         cell: ({row}) => {
-            const status = row.original.status;
+            const deivce_status = row.original.status;
             const token = row.original.device_token;
+            const pairing_code = row.original.pairing_code;
+
+            const status = getDeviceStatus(
+                token,
+                pairing_code,
+                deivce_status
+            );
 
             return (
                 <span
@@ -37,8 +54,8 @@ export const DeviceColumnDef = ({
                             : "bg-red-100 text-red-700"
                     }`}
                 >
-          {!token ? "Device Not Connected" : status}
-        </span>
+                  {status}
+                </span>
             );
         },
     },

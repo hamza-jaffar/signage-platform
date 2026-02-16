@@ -518,7 +518,7 @@ function SidebarMenuButton({
           sidebarMenuButtonVariants({ variant, size }),
           className,
           isActive && "bg-primary/20! text-primary!",
-          "hover:bg-primary hover:text-white transition duration-100",
+          "hover:bg-primary/20! hover:text-primary! transition duration-100",
       )}
       {...props}
     />

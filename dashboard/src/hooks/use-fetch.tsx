@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import {useEffect, useState} from "react";
-import {localStorageHelper} from "@/utils/localstorage-helper.ts";
+import {localStorageHelper} from "@/lib/localstorage-helper.ts";
 
 interface UseFetchOptions {
     isProtected?: boolean; // if true, add Authorization header
