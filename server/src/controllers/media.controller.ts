@@ -18,3 +18,16 @@ export const upload = async (req: Request, res: Response) => {
     });
   }
 };
+
+export const get = async (req: Request, res: Response) => {
+  try {
+    const response = await mediaService.get(req);
+
+    return res.json(response);
+  } catch (error: any) {
+    logger.error(`Fail to get media: ${error.message}`);
+    res.status(500).json({
+      message: "Error getting media. Please try again later",
+    });
+  }
+};

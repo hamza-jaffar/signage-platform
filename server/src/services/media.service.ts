@@ -1,4 +1,4 @@
-import { storeMedia } from "@repositories/media.repository";
+import { getMedia, storeMedia } from "@repositories/media.repository";
 import { DefaultMediaData } from "@types/media";
 import { logger } from "@utils/logger";
 import { Request } from "express";
@@ -24,7 +24,6 @@ export const store = async (req: Request) => {
       filename: req.file.filename,
       file_path: `${process.env.MEDIA_URL}/uploads/${encodeURIComponent(req.file.filename)}`,
       file_size: req.file.size,
-      // duration,
     };
 
     const response = await storeMedia(mediaData, req.user?.tenant_id);
@@ -32,6 +31,17 @@ export const store = async (req: Request) => {
     return response;
   } catch (error: any) {
     logger.error(`Error storing media: ${error.message}`);
+    throw error;
+  }
+};
+
+export const get = async (req: Request) => {
+  try {
+    const response = await getMedia(req.user?.tenant_id);
+
+    return response;
+  } catch (error: any) {
+    logger.error(`Error getting media: ${error.message}`);
     throw error;
   }
 };

@@ -1,6 +1,7 @@
 import { db } from "@database/index";
 import { media } from "@database/migrations/media";
 import { DefaultMediaData } from "@types/media";
+import { eq } from "drizzle-orm";
 
 export const storeMedia = async (
   mediaData: DefaultMediaData,
@@ -18,4 +19,13 @@ export const storeMedia = async (
     .returning();
 
   return result;
+};
+
+export const getMedia = async (tenant_id: string) => {
+  const medias = await db
+    .select()
+    .from(media)
+    .where(eq(media.tenant_id, tenant_id));
+
+  return medias;
 };

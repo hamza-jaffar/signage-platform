@@ -28,4 +28,6 @@ mediaRoutes.post(
   mediaController.upload,
 );
 
+mediaRoutes.get("/get-media", authMiddleware, mediaController.get);
+
 export default mediaRoutes;
