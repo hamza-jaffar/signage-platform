@@ -5,6 +5,8 @@ import authRoutes from "@routes/auth.routes";
 import rateLimit from "express-rate-limit";
 import deviceRoutes from "@routes/device.routes";
 import cors from "cors";
+import mediaRoutes from "@routes/media.routes";
+import path from "path";
 
 dotenv.config();
 
@@ -29,12 +31,19 @@ app.use(
 
 app.use(express.json());
 
+
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "./uploads"))
+);
+
 app.get("/", async (req, res) => {
   return res.json("Welcome to the Signage Platform");
 });
 
 app.use("/api/auth", authRoutes);
 app.use("/api/device", deviceRoutes);
+app.use("/api/media", mediaRoutes);
 
 const PORT = process.env.PORT || 5000;
 

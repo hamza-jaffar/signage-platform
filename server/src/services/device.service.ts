@@ -1,4 +1,3 @@
-import { devices } from "@database/migrations/devices";
 import {
   createDevice,
   deleteDevice,
@@ -86,7 +85,7 @@ export const destory = async (id: string, tenant_id: string) => {
 export const generatePairingCode = async (
   id: string,
   tenant_id: string,
-  expire_at: Date | undefined,
+  expire_at: Date | undefined | null,
 ) => {
   try {
     const code = createPairingCode();

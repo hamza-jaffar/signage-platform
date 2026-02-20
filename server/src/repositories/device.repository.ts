@@ -84,7 +84,7 @@ export const storePairingCode = async (
   id: string,
   tenant_id: string,
   pairing_key: string,
-  expire_at: Date | undefined,
+  expire_at: Date | undefined| null,
 ) => {
   const [device] = await db
     .update(devices)
