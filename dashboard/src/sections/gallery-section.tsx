@@ -1,4 +1,3 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -9,7 +8,6 @@ import {
   CheckCircle2,
   Loader2,
   AlertCircle,
-  Maximize2,
   Music,
   FileVideo,
   X,
@@ -92,24 +90,24 @@ export default function GallerySection({
         className="w-full space-y-8"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <TabsList className="h-12 bg-black/5 dark:bg-white/5 backdrop-blur-xl p-1 rounded-2xl border border-black/10 dark:border-white/10">
+          <TabsList className="h-12 bg-black/5 dark:bg-white/5 backdrop-blur-xl p-1 rounded-lg border border-black/10 dark:border-white/10">
             <TabsTrigger
               value="all"
-              className="rounded-xl px-6 data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-lg"
+              className="rounded-sm px-6 data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-lg"
             >
               <LayoutGrid className="w-4 h-4 mr-2" />
               All
             </TabsTrigger>
             <TabsTrigger
               value="images"
-              className="rounded-xl px-6 data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-lg"
+              className="rounded-sm px-6 data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-lg"
             >
               <ImageIcon className="w-4 h-4 mr-2" />
               Images
             </TabsTrigger>
             <TabsTrigger
               value="videos"
-              className="rounded-xl px-6 data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-lg"
+              className="rounded-sm px-6 data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-lg"
             >
               <Video className="w-4 h-4 mr-2" />
               Videos
@@ -118,7 +116,7 @@ export default function GallerySection({
 
           <Button
             onClick={() => setActiveTab("upload")}
-            className="rounded-2xl h-12 px-6 bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20 font-bold"
+            className="rounded-2x h-12 px-6 bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20 font-bold"
           >
             <Upload className="w-4 h-4 mr-2" />
             Ingest New Media
@@ -188,7 +186,6 @@ function GalleryGrid({
   items,
   selected,
   onItemClick,
-  selectable = true,
 }: {
   filter?: "image" | "video";
   items: Media[];
@@ -203,14 +200,14 @@ function GalleryGrid({
 
   if (filteredItems.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-32 border-2 border-dashed rounded-[3rem] border-black/5 dark:border-white/5 bg-black/[0.02] dark:bg-white/[0.02]">
+      <div className="flex flex-col items-center justify-center p-32 border-2 border-dashed rounded-[3rem] border-black/5 dark:border-white/5 bg-black/2 dark:bg-white/2">
         <div className="w-20 h-20 rounded-[2.5rem] bg-black/5 dark:bg-white/5 flex items-center justify-center mb-8 rotate-3">
           <FileText className="w-10 h-10 text-muted-foreground opacity-30" />
         </div>
         <p className="text-xl font-black tracking-tight text-foreground">
           Registry Empty
         </p>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground/60 mt-3 max-w-[280px] text-center leading-relaxed">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground/60 mt-3 max-w-70 text-center leading-relaxed">
           {filter
             ? `No ${filter} entities found in the current collection.`
             : "Launch ingestion to populate your media database."}
@@ -231,15 +228,15 @@ function GalleryGrid({
             key={item.id}
             onClick={() => onItemClick(item)}
             className={clsx(
-              "relative group aspect-[4/5] rounded-[2.5rem] p-2 cursor-pointer overflow-hidden",
-              "bg-black/[0.03] dark:bg-white/[0.03] backdrop-blur-md border border-black/10 dark:border-white/10",
+              "relative group aspect-4/5 rounded-xl p-2 cursor-pointer overflow-hidden",
+              "bg-black/3 dark:bg-white/3 backdrop-blur-md border border-black/10 dark:border-white/10",
               isSelected
                 ? "ring-4 ring-primary shadow-2xl shadow-primary/20"
-                : "hover:border-primary/40 hover:bg-black/[0.05] dark:hover:bg-white/[0.05]",
+                : "hover:border-primary/40 hover:bg-black/5 dark:hover:bg-white/5",
             )}
           >
             {/* Immersive Preview */}
-            <div className="w-full h-full rounded-[2rem] overflow-hidden bg-black/5 dark:bg-white/5 relative">
+            <div className="w-full h-full rounded-xl overflow-hidden bg-black/5 dark:bg-white/5 relative">
               {isImage ? (
                 <img
                   src={item.file_path}
@@ -309,7 +306,7 @@ function MediaPreviewDialog({
 
   return (
     <Dialog open={!!item} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[100vw] sm:max-w-7xl p-0 overflow-hidden border-none bg-black/60 backdrop-blur-3xl shadow-none sm:rounded-[3rem] w-full h-full sm:h-[85vh]">
+      <DialogContent className="max-w-[100vw] sm:max-w-7xl p-0 overflow-hidden border-none bg-black/60 backdrop-blur-3xl shadow-none w-full h-full sm:h-[85vh]">
         <div className="relative h-full flex flex-col md:flex-row overflow-hidden group/modal">
           {/* Floating Close Control */}
           <button
@@ -332,11 +329,11 @@ function MediaPreviewDialog({
                 <img
                   src={item.file_path}
                   alt={item.filename}
-                  className="max-w-full max-h-full object-contain rounded-2xl sm:rounded-[2.5rem] shadow-[0_40px_100px_rgba(0,0,0,0.8)] border border-white/5"
+                  className="max-w-full max-h-full object-contain rounded-xl shadow-[0_40px_100px_rgba(0,0,0,0.8)] border border-white/5"
                 />
               </div>
             ) : isVideo ? (
-              <div className="relative z-10 w-full max-w-5xl aspect-video rounded-[3rem] overflow-hidden shadow-[0_50px_120px_rgba(0,0,0,0.9)] border border-white/10 bg-black">
+              <div className="relative z-10 w-full max-w-5xl aspect-video rounded-xl overflow-hidden shadow-[0_50px_120px_rgba(0,0,0,0.9)] border border-white/10 bg-black">
                 <video
                   src={item.file_path}
                   controls
@@ -345,8 +342,8 @@ function MediaPreviewDialog({
                 />
               </div>
             ) : isAudio ? (
-              <div className="relative z-10 flex flex-col items-center gap-10 w-full max-w-lg p-12 bg-white/5 backdrop-blur-3xl rounded-[4rem] border border-white/10 shadow-3xl">
-                <div className="w-32 h-32 rounded-[3.5rem] bg-linear-to-tr from-primary to-primary/40 flex items-center justify-center shadow-[0_20px_60px_rgba(var(--primary),0.4)]">
+              <div className="relative z-10 flex flex-col items-center gap-10 w-full max-w-lg p-12 bg-white/5 backdrop-blur-3xl rounded-xl border border-white/10 shadow-3xl">
+                <div className="w-32 h-32 rounded-full bg-linear-to-tr from-primary to-primary/40 flex items-center justify-center shadow-[0_20px_60px_rgba(var(--primary),0.4)]">
                   <Music className="w-14 h-14 text-white" />
                 </div>
                 <div className="text-center space-y-3">
@@ -384,13 +381,13 @@ function MediaPreviewDialog({
           </div>
 
           {/* Minimalist Data Surface */}
-          <div className="w-full md:w-[420px] p-8 sm:p-14 flex flex-col bg-white/5 backdrop-blur-xl border-t md:border-t-0 md:border-l border-white/5 relative z-20 overflow-y-auto">
+          <div className="w-full md:w-105 p-8 sm:p-14 flex flex-col bg-white/5 backdrop-blur-xl border-t md:border-t-0 md:border-l border-white/5 relative z-20 overflow-y-auto">
             <div className="flex-1 space-y-12">
               <div>
                 <p className="text-[11px] font-black tracking-[0.4em] text-primary/60 uppercase mb-4">
                   Meta Registry
                 </p>
-                <DialogTitle className="text-3xl sm:text-4xl font-black tracking-tighter leading-[0.9] text-white break-words">
+                <DialogTitle className="text-3xl sm:text-4xl font-black tracking-tighter leading-[0.9] text-white wrap-break-words">
                   {item.filename}
                 </DialogTitle>
               </div>
@@ -435,7 +432,7 @@ function MediaPreviewDialog({
                 </div>
               </div>
 
-              <div className="p-8 rounded-[2.5rem] bg-linear-to-br from-white/5 to-transparent border border-white/10 space-y-4">
+              <div className="p-8 rounded-lg bg-linear-to-br from-white/5 to-transparent border border-white/10 space-y-4">
                 <div className="w-10 h-10 rounded-2xl bg-primary/20 flex items-center justify-center mb-2">
                   <CheckCircle2 className="w-5 h-5 text-primary" />
                 </div>
@@ -455,7 +452,7 @@ function MediaPreviewDialog({
             <div className="mt-12 pt-8 border-t border-white/5">
               <Button
                 variant="outline"
-                className="w-full h-14 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 text-white font-black uppercase tracking-[0.2em] text-xs"
+                className="w-full h-14 rounded-xl border-white/10 bg-white/5 hover:bg-white/10 text-white font-black uppercase tracking-[0.2em] text-xs"
                 onClick={() => onOpenChange(false)}
               >
                 Dismiss Preview
@@ -494,7 +491,7 @@ function UploadSection({ onUploadSuccess }: { onUploadSuccess: () => void }) {
 
         if (!response.ok) {
           const errorMsg = await response.text();
-          throw new Error(errorMsg || `Failed to upload ${files[i].name}`);
+          new Error(errorMsg || `Failed to upload ${files[i].name}`);
         }
       }
 
@@ -527,7 +524,7 @@ function UploadSection({ onUploadSuccess }: { onUploadSuccess: () => void }) {
           "relative group flex flex-col items-center justify-center border-4 border-dashed rounded-[4rem] p-16 sm:p-32 cursor-pointer overflow-hidden",
           dragging
             ? "border-primary bg-primary/5"
-            : "border-black/5 dark:border-white/5 hover:border-primary/40 bg-black/[0.02] dark:bg-white/[0.02] backdrop-blur-3xl hover:bg-black/[0.05] dark:hover:bg-white/[0.05] hover:shadow-[0_40px_100px_rgba(0,0,0,0.1)]",
+            : "border-black/5 dark:border-white/5 hover:border-primary/40 bg-black/2 dark:bg-white/2 backdrop-blur-3xl hover:bg-black/5 dark:hover:bg-white/5 hover:shadow-[0_40px_100px_rgba(0,0,0,0.1)]",
           uploading && "opacity-50 cursor-wait pointer-events-none",
         )}
       >
@@ -551,7 +548,7 @@ function UploadSection({ onUploadSuccess }: { onUploadSuccess: () => void }) {
           <p className="text-3xl font-black tracking-tighter">
             {uploading ? "Ingesting Data..." : "Drop to Sync"}
           </p>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-muted-foreground/60 max-w-[300px] mx-auto leading-relaxed">
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-muted-foreground/60 max-w-75 mx-auto leading-relaxed">
             {uploading
               ? "Our systems are indexing your assets across the network."
               : "Drag and drop high-resolution assets directly into your signage cloud."}
