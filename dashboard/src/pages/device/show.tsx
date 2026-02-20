@@ -126,7 +126,7 @@ const Show = ({ data }: { data: DeviceTypes }) => {
 
       {/* Media Selection Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-[95vw] sm:max-w-7xl h-[90vh] overflow-hidden flex flex-col p-6 sm:p-10 rounded-xl border-none bg-white/90 dark:bg-black/90 backdrop-blur-3xl shadow-2xl">
+        <DialogContent className="max-w-[95vw] sm:max-w-7xl h-[90vh] overflow-hidden flex flex-col p-6 rounded-xl border-none bg-white/90 dark:bg-black/90 backdrop-blur-3xl shadow-2xl">
           <DialogHeader className="mb-8">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
               <div>
@@ -155,7 +155,7 @@ const Show = ({ data }: { data: DeviceTypes }) => {
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar border-t border-black/5 dark:border-white/5 pt-8">
+          <div className="flex-1 px-2 overflow-y-auto custom-scrollbar border-t border-black/5 dark:border-white/5 pt-8">
             <GallerySection
               from="modal"
               multiple={true}

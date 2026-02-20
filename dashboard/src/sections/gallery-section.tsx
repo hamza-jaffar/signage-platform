@@ -306,7 +306,7 @@ function MediaPreviewDialog({
 
   return (
     <Dialog open={!!item} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[100vw] sm:max-w-7xl p-0 overflow-hidden border-none bg-black/60 backdrop-blur-3xl shadow-none sm:rounded-[3rem] w-full h-full sm:h-[85vh]">
+      <DialogContent className="max-w-[100vw] sm:max-w-7xl p-0 overflow-hidden border-none bg-black/60 backdrop-blur-3xl shadow-none w-full h-full sm:h-[85vh]">
         <div className="relative h-full flex flex-col md:flex-row overflow-hidden group/modal">
           {/* Floating Close Control */}
           <button
@@ -329,11 +329,11 @@ function MediaPreviewDialog({
                 <img
                   src={item.file_path}
                   alt={item.filename}
-                  className="max-w-full max-h-full object-contain rounded-2xl sm:rounded-[2.5rem] shadow-[0_40px_100px_rgba(0,0,0,0.8)] border border-white/5"
+                  className="max-w-full max-h-full object-contain rounded-xl shadow-[0_40px_100px_rgba(0,0,0,0.8)] border border-white/5"
                 />
               </div>
             ) : isVideo ? (
-              <div className="relative z-10 w-full max-w-5xl aspect-video rounded-[3rem] overflow-hidden shadow-[0_50px_120px_rgba(0,0,0,0.9)] border border-white/10 bg-black">
+              <div className="relative z-10 w-full max-w-5xl aspect-video rounded-xl overflow-hidden shadow-[0_50px_120px_rgba(0,0,0,0.9)] border border-white/10 bg-black">
                 <video
                   src={item.file_path}
                   controls
@@ -342,8 +342,8 @@ function MediaPreviewDialog({
                 />
               </div>
             ) : isAudio ? (
-              <div className="relative z-10 flex flex-col items-center gap-10 w-full max-w-lg p-12 bg-white/5 backdrop-blur-3xl rounded-[4rem] border border-white/10 shadow-3xl">
-                <div className="w-32 h-32 rounded-[3.5rem] bg-linear-to-tr from-primary to-primary/40 flex items-center justify-center shadow-[0_20px_60px_rgba(var(--primary),0.4)]">
+              <div className="relative z-10 flex flex-col items-center gap-10 w-full max-w-lg p-12 bg-white/5 backdrop-blur-3xl rounded-xl border border-white/10 shadow-3xl">
+                <div className="w-32 h-32 rounded-full bg-linear-to-tr from-primary to-primary/40 flex items-center justify-center shadow-[0_20px_60px_rgba(var(--primary),0.4)]">
                   <Music className="w-14 h-14 text-white" />
                 </div>
                 <div className="text-center space-y-3">
