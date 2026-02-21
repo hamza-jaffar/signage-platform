@@ -28,12 +28,14 @@ type Props = {
   from?: "modal" | "page";
   multiple?: boolean;
   onSelect?: (items: number[]) => void;
+  onSelectFull?: (items: Media[]) => void;
 };
 
 export default function GallerySection({
   from = "page",
   multiple = false,
   onSelect,
+  onSelectFull,
 }: Props) {
   const [selected, setSelected] = useState<number[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -62,6 +64,13 @@ export default function GallerySection({
 
     setSelected(updated);
     onSelect?.(updated);
+
+    if (onSelectFull && mediaData) {
+      const selectedMedia = mediaData.filter((item) =>
+        updated.includes(item.id),
+      );
+      onSelectFull(selectedMedia);
+    }
   };
 
   const handleItemClick = (item: Media) => {
@@ -116,7 +125,7 @@ export default function GallerySection({
 
           <Button
             onClick={() => setActiveTab("upload")}
-            className="rounded-2x h-12 px-6 bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20 font-bold"
+            className="rounded-2x cursor-pointer h-12 px-6 bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20 font-bold"
           >
             <Upload className="w-4 h-4 mr-2" />
             Ingest New Media
