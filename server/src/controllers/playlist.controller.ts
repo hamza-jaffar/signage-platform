@@ -4,6 +4,7 @@ import * as playlistService from "@services/playlist.service";
 import {
   addMediaToPlaylistSchema,
   createPlaylistSchema,
+  createScheduleSchema,
   updatePlaylistSchema,
 } from "@schemas/playlist.schema";
 
@@ -113,6 +114,32 @@ export const destroy = async (req: Request, res: Response) => {
     logger.error(`Fail to delete playlist: ${error.message}`);
     res.status(500).json({
       message: "Error deleting playlist. Please try again later",
+    });
+  }
+};
+
+export const schedule = async (req: Request, res: Response) => {
+  try {
+    const tenant_id = req.user?.tenant_id;
+    if (!tenant_id) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const result = createScheduleSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: result.error.flatten(),
+      });
+    }
+
+    const response = await playlistService.schedule(tenant_id, result.data);
+    return res.json(response);
+  } catch (error: any) {
+    logger.error(`Fail to schedule playlist: ${error.message}`);
+    res.status(500).json({
+      message: "Error scheduling playlist. Please try again later",
     });
   }
 };
