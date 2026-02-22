@@ -38,7 +38,6 @@ export const store = async (req: Request) => {
 export const get = async (req: Request) => {
   try {
     const response = await getMedia(req.user?.tenant_id);
-
     return response;
   } catch (error: any) {
     logger.error(`Error getting media: ${error.message}`);

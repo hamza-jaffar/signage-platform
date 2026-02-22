@@ -7,6 +7,8 @@ import deviceRoutes from "@routes/device.routes";
 import cors from "cors";
 import mediaRoutes from "@routes/media.routes";
 import path from "path";
+import playlistRoutes from "@routes/playlist.routes";
+import { authMiddleware } from "@middlewares/auth.middleware";
 
 dotenv.config();
 
@@ -31,11 +33,7 @@ app.use(
 
 app.use(express.json());
 
-
-app.use(
-  "/uploads",
-  express.static(path.join(__dirname, "./uploads"))
-);
+app.use("/uploads", express.static(path.join(__dirname, "./uploads")));
 
 app.get("/", async (req, res) => {
   return res.json("Welcome to the Signage Platform");
@@ -44,6 +42,7 @@ app.get("/", async (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/device", deviceRoutes);
 app.use("/api/media", mediaRoutes);
+app.use("/api/playlist", authMiddleware, playlistRoutes);
 
 const PORT = process.env.PORT || 5000;
 
