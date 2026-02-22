@@ -14,6 +14,4 @@ playlistRoutes.post("/:id/add-media", playlistController.addMedia);
 playlistRoutes.delete("/item/:id", playlistController.removeMedia);
 playlistRoutes.delete("/delete/:id", playlistController.destroy);
 
-playlistRoutes.post("/schedule", playlistController.schedule);
-
 export default playlistRoutes;

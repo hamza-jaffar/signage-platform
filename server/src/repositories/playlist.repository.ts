@@ -1,12 +1,7 @@
 import { db } from "@database/index";
-import {
-  platlistItem,
-  playlist,
-  schedule,
-} from "@database/migrations/playlist";
+import { platlistItem, playlist } from "@database/migrations/playlist";
 import {
   createPlaylistSchemaType,
-  createScheduleSchemaType,
   updatePlaylistSchemaType,
 } from "@schemas/playlist.schema";
 import { asc, desc, eq, max } from "drizzle-orm";
@@ -122,20 +117,4 @@ export const deletePlaylistItems = async (tx: any, playlist_id: string) => {
     .returning();
 
   return data;
-};
-
-export const createSchedule = async (
-  tx: any,
-  data: createScheduleSchemaType,
-  tenant_id: string,
-) => {
-  const [newSchedule] = await tx
-    .insert(schedule)
-    .values({
-      ...data,
-      tenant_id: tenant_id,
-    })
-    .returning();
-
-  return newSchedule;
 };

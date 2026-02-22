@@ -2,7 +2,6 @@ import { logger } from "@utils/logger";
 import {
   addMediaToPlaylistSchemaType,
   createPlaylistSchemaType,
-  createScheduleSchemaType,
   updatePlaylistSchemaType,
 } from "@schemas/playlist.schema";
 import {
@@ -15,7 +14,6 @@ import {
   getPlaylistById,
   getMaxDisplayOrder,
   deletePlaylistItem,
-  createSchedule,
 } from "@repositories/playlist.repository";
 import { db } from "@database/index";
 
@@ -116,21 +114,6 @@ export const destroy = async (playlist_id: string) => {
     });
   } catch (error: any) {
     logger.error(`Fail to delete playlist: ${error.message}`);
-    throw error;
-  }
-};
-
-export const schedule = async (
-  tenant_id: string,
-  req: createScheduleSchemaType,
-) => {
-  try {
-    return await db.transaction(async (tx) => {
-      const newSchedule = await createSchedule(tx, req, tenant_id);
-      return newSchedule;
-    });
-  } catch (error: any) {
-    logger.error(`Fail to schedule playlist: ${error.message}`);
     throw error;
   }
 };
