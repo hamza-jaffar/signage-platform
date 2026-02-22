@@ -66,6 +66,8 @@ export const schedule = pgTable("schedule", {
     }),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
+  start_date: timestamp("start_date").notNull(),
+  end_date: timestamp("end_date").notNull(),
   created_at: timestamp("created_at").defaultNow().notNull(),
   updated_at: timestamp("updated_at").defaultNow().notNull(),
 });
