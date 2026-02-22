@@ -9,7 +9,9 @@ playlistRoutes.get("/", (req, res) => {
 
 playlistRoutes.post("/create", playlistController.store);
 playlistRoutes.get("/all", playlistController.index);
-playlistRoutes.put("/update", playlistController.update);
+playlistRoutes.put("/update/:id", playlistController.update);
+playlistRoutes.post("/:id/add-media", playlistController.addMedia);
+playlistRoutes.delete("/item/:id", playlistController.removeMedia);
 playlistRoutes.delete("/delete/:id", playlistController.destroy);
 
 export default playlistRoutes;

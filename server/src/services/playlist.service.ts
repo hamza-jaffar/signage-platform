@@ -1,13 +1,21 @@
 import { logger } from "@utils/logger";
-import { createPlaylistSchemaType } from "@schemas/playlist.schema";
+import {
+  addMediaToPlaylistSchemaType,
+  createPlaylistSchemaType,
+  updatePlaylistSchemaType,
+} from "@schemas/playlist.schema";
 import {
   createPlaylist,
   createPlaylistItems,
   deletePlaylist,
   deletePlaylistItems,
+  getPlaylists,
+  updatePlaylist,
+  getPlaylistById,
+  getMaxDisplayOrder,
+  deletePlaylistItem,
 } from "@repositories/playlist.repository";
 import { db } from "@database/index";
-import { Request } from "express";
 
 export const store = async (
   req: createPlaylistSchemaType,
@@ -35,18 +43,62 @@ export const store = async (
   }
 };
 
-export const index = async (req: Request) => {
+export const index = async (tenant_id: string) => {
   try {
+    return await getPlaylists(tenant_id);
   } catch (error: any) {
-    logger.error(`Fail to get playlist: ${error.message}`);
+    logger.error(`Fail to get playlists: ${error.message}`);
     throw error;
   }
 };
 
-export const update = async (req: Request) => {
+export const update = async (
+  playlist_id: string,
+  req: updatePlaylistSchemaType,
+) => {
   try {
+    return await db.transaction(async (tx) => {
+      const updatedPlaylist = await updatePlaylist(tx, playlist_id, req);
+      return updatedPlaylist;
+    });
   } catch (error: any) {
     logger.error(`Fail to update playlist: ${error.message}`);
+    throw error;
+  }
+};
+
+export const addMedia = async (
+  playlist_id: string,
+  req: addMediaToPlaylistSchemaType,
+) => {
+  try {
+    return await db.transaction(async (tx) => {
+      const maxOrder = await getMaxDisplayOrder(playlist_id);
+
+      const items = await createPlaylistItems(tx, [
+        {
+          playlist_id,
+          media_id: req.media_id,
+          duration: req.duration,
+          display_order: maxOrder + 1,
+        },
+      ]);
+
+      return items[0];
+    });
+  } catch (error: any) {
+    logger.error(`Fail to add media to playlist: ${error.message}`);
+    throw error;
+  }
+};
+
+export const removeMedia = async (item_id: string) => {
+  try {
+    return await db.transaction(async (tx) => {
+      return await deletePlaylistItem(tx, item_id);
+    });
+  } catch (error: any) {
+    logger.error(`Fail to remove media from playlist: ${error.message}`);
     throw error;
   }
 };
