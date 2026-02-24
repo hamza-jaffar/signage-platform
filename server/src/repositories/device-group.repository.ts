@@ -12,9 +12,30 @@ import { and, desc, eq, sql } from "drizzle-orm";
 
 export const getDeviceGroups = async (tenant_id: string) => {
   const data = await db
-    .select()
+    .select({
+      id: deviceGroup.id,
+      name: deviceGroup.name,
+      tenant_id: deviceGroup.tenant_id,
+      created_at: deviceGroup.created_at,
+      updated_at: deviceGroup.updated_at,
+      total_devices: sql<number>`count(${devices.id})`.mapWith(Number),
+      online_devices:
+        sql<number>`count(${devices.id}) filter (where ${devices.status} = 'online')`.mapWith(
+          Number,
+        ),
+      offline_devices:
+        sql<number>`count(${devices.id}) filter (where ${devices.status} = 'offline')`.mapWith(
+          Number,
+        ),
+    })
     .from(deviceGroup)
+    .leftJoin(
+      deviceGroupMemeber,
+      eq(deviceGroup.id, deviceGroupMemeber.group_id),
+    )
+    .leftJoin(devices, eq(deviceGroupMemeber.device_id, devices.id))
     .where(eq(deviceGroup.tenant_id, tenant_id))
+    .groupBy(deviceGroup.id)
     .orderBy(desc(deviceGroup.created_at));
 
   return data;
@@ -97,6 +118,24 @@ export const removeDeviceFromGroup = async (
     .returning();
 
   return removed;
+};
+
+export const addDevicesToGroup = async (
+  group_id: string,
+  device_ids: string[],
+) => {
+  const values = device_ids.map((device_id) => ({
+    group_id,
+    device_id,
+  }));
+
+  const memberships = await db
+    .insert(deviceGroupMemeber)
+    .values(values)
+    .onConflictDoNothing() // Avoid errors if already member
+    .returning();
+
+  return memberships;
 };
 
 export const getGroupMembers = async (group_id: string) => {

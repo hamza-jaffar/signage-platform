@@ -12,6 +12,7 @@ import {
   getPlaylists,
   updatePlaylist,
   getPlaylistById,
+  getPlaylistItems,
   getMaxDisplayOrder,
   deletePlaylistItem,
 } from "@repositories/playlist.repository";
@@ -48,6 +49,19 @@ export const index = async (tenant_id: string) => {
     return await getPlaylists(tenant_id);
   } catch (error: any) {
     logger.error(`Fail to get playlists: ${error.message}`);
+    throw error;
+  }
+};
+
+export const single = async (playlist_id: string) => {
+  try {
+    const playlist = await getPlaylistById(playlist_id);
+    if (!playlist) return null;
+
+    const items = await getPlaylistItems(playlist_id);
+    return { ...playlist, items };
+  } catch (error: any) {
+    logger.error(`Fail to get playlist: ${error.message}`);
     throw error;
   }
 };

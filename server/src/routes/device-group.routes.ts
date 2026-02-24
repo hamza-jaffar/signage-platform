@@ -4,28 +4,16 @@ import { Router } from "express";
 
 const deviceGroupRoutes = Router();
 
-deviceGroupRoutes.get("/all", authMiddleware, deviceGroupController.index);
-deviceGroupRoutes.get("/:id", authMiddleware, deviceGroupController.single);
-deviceGroupRoutes.post("/create", authMiddleware, deviceGroupController.create);
-deviceGroupRoutes.put(
-  "/update/:id",
-  authMiddleware,
-  deviceGroupController.update,
-);
-deviceGroupRoutes.delete(
-  "/delete/:id",
-  authMiddleware,
-  deviceGroupController.destory,
-);
+deviceGroupRoutes.get("/", deviceGroupController.index);
+deviceGroupRoutes.get("/single/:id", deviceGroupController.single);
+deviceGroupRoutes.post("/store", deviceGroupController.create);
+deviceGroupRoutes.put("/edit/:id", deviceGroupController.update);
+deviceGroupRoutes.delete("/delete/:id", deviceGroupController.destory);
 
-deviceGroupRoutes.post(
-  "/:id/add-device",
-  authMiddleware,
-  deviceGroupController.addMember,
-);
+deviceGroupRoutes.post("/add-member/:id", deviceGroupController.addMember);
+deviceGroupRoutes.post("/add-members/:id", deviceGroupController.addMembers);
 deviceGroupRoutes.delete(
-  "/:id/remove-device/:device_id",
-  authMiddleware,
+  "/remove-member/:id",
   deviceGroupController.removeMember,
 );
 

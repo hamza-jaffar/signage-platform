@@ -1,5 +1,6 @@
 import {
   addDeviceToGroupSchema,
+  addDevicesToGroupSchema,
   createDeviceGroupSchema,
   updateDeviceGroupSchema,
 } from "@schemas/device-group.schema";
@@ -113,6 +114,25 @@ export const addMember = async (req: Request, res: Response) => {
   } catch (error: any) {
     logger.error(`Error adding device to group: ${error.message}`);
     res.status(500).json({ message: "Error adding device to group" });
+  }
+};
+
+export const addMembers = async (req: Request, res: Response) => {
+  try {
+    const group_id = req.params.id as string;
+    const result = addDevicesToGroupSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: result.error.flatten(),
+      });
+    }
+
+    const response = await deviceGroupService.addMembers(group_id, result.data);
+    return res.json(response);
+  } catch (error: any) {
+    logger.error(`Error adding devices to group: ${error.message}`);
+    res.status(500).json({ message: "Error adding devices to group" });
   }
 };
 

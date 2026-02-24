@@ -1,6 +1,7 @@
 import * as deviceGroupRepository from "@repositories/device-group.repository";
 import {
   addDeviceToGroupSchemaType,
+  addDevicesToGroupSchemaType,
   createDeviceGroupSchemaType,
   updateDeviceGroupSchemaType,
 } from "@schemas/device-group.schema";
@@ -73,6 +74,21 @@ export const addMember = async (
     );
   } catch (error: any) {
     logger.error(`Error adding device to group: ${error.message}`);
+    throw error;
+  }
+};
+
+export const addMembers = async (
+  group_id: string,
+  data: addDevicesToGroupSchemaType,
+) => {
+  try {
+    return await deviceGroupRepository.addDevicesToGroup(
+      group_id,
+      data.device_ids,
+    );
+  } catch (error: any) {
+    logger.error(`Error adding devices to group: ${error.message}`);
     throw error;
   }
 };
