@@ -4,9 +4,7 @@ import * as React from "react";
 import {
   LayoutDashboard,
   MonitorSmartphone,
-  Users,
   ListMusic,
-  Images,
   CalendarRange,
   Radio,
 } from "lucide-react";
