@@ -62,11 +62,11 @@ const data = {
       url: "/schedules",
       icon: CalendarRange,
     },
-    {
-      title: "Live Stream",
-      url: "#",
-      icon: Radio,
-    },
+    // {
+    //   title: "Live Stream",
+    //   url: "#",
+    //   icon: Radio,
+    // },
   ],
 };
 
