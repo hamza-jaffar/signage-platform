@@ -11,7 +11,7 @@ import {
 
 type Props = {
     open: boolean,
-    onOpenChange?: () => void,
+    onOpenChange?: (open: boolean) => void,
     title: string,
     description: string,
     action?: () => void,

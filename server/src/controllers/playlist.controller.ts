@@ -47,6 +47,22 @@ export const index = async (req: Request, res: Response) => {
   }
 };
 
+export const single = async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id as string;
+    const response = await playlistService.single(id);
+    if (!response) {
+      return res.status(404).json({ message: "Playlist not found" });
+    }
+    return res.json(response);
+  } catch (error: any) {
+    logger.error(`Fail to get playlist: ${error.message}`);
+    res.status(500).json({
+      message: "Error getting playlist. Please try again later",
+    });
+  }
+};
+
 export const update = async (req: Request, res: Response) => {
   try {
     const id = req.params.id as string;

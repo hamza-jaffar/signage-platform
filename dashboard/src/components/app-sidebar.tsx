@@ -30,6 +30,21 @@ const data = {
             icon: MonitorSmartphone,
         },
         {
+            title: "Device Groups",
+            url: "/groups",
+            icon: LayoutDashboardIcon,
+        },
+        {
+            title: "Playlists",
+            url: "/playlists",
+            icon: Image,
+        },
+        {
+            title: "Schedules",
+            url: "/schedules",
+            icon: Image,
+        },
+        {
             title: "Gallery",
             url: "/gallery",
             icon: Image,

@@ -3,15 +3,12 @@ import * as playlistController from "@controllers/playlist.controller";
 
 const playlistRoutes = Router();
 
-playlistRoutes.get("/", (req, res) => {
-  return res.json({ message: "Playlist Route File is working" });
-});
-
-playlistRoutes.post("/create", playlistController.store);
-playlistRoutes.get("/all", playlistController.index);
-playlistRoutes.put("/update/:id", playlistController.update);
-playlistRoutes.post("/:id/add-media", playlistController.addMedia);
-playlistRoutes.delete("/item/:id", playlistController.removeMedia);
+playlistRoutes.get("/", playlistController.index);
+playlistRoutes.get("/single/:id", playlistController.single);
+playlistRoutes.post("/store", playlistController.store);
+playlistRoutes.put("/edit/:id", playlistController.update);
+playlistRoutes.post("/add-member/:id", playlistController.addMedia);
+playlistRoutes.delete("/remove-member/:id", playlistController.removeMedia);
 playlistRoutes.delete("/delete/:id", playlistController.destroy);
 
 export default playlistRoutes;

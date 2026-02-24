@@ -14,6 +14,10 @@ export function useFetch<T = any>(url: string, options?: UseFetchOptions) {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
+    const [trigger, setTrigger] = useState(0);
+
+    const refetch = () => setTrigger(prev => prev + 1);
+
     useEffect(() => {
         if (!url) return;
 
@@ -54,7 +58,7 @@ export function useFetch<T = any>(url: string, options?: UseFetchOptions) {
         fetchData();
 
         return () => controller.abort();
-    }, [url, options?.isProtected, options?.method, JSON.stringify(options?.body)]);
+    }, [url, options?.isProtected, options?.method, JSON.stringify(options?.body), trigger]);
 
-    return {data, loading, error};
+    return {data, loading, error, refetch};
 }
