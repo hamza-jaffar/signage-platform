@@ -1,2 +1,0 @@
-src/repositories/media.repository.ts(3,39): error TS6137: Cannot import type declaration files. Consider importing 'media' instead of '@types/media'.
-src/services/media.service.ts(2,39): error TS6137: Cannot import type declaration files. Consider importing 'media' instead of '@types/media'.
