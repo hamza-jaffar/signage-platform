@@ -1,6 +1,6 @@
 import { db } from "@database/index";
 import { media } from "@database/migrations/media";
-import { DefaultMediaData } from "@types/media";
+import type { DefaultMediaData } from "@apptypes/media";
 import { eq } from "drizzle-orm";
 
 export const storeMedia = async (

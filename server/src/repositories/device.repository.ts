@@ -9,19 +9,19 @@ export const getDevices = async (
   tenant_id: string,
   sort_key: string,
   short_order: "desc" | "asc",
-  search: string
+  search: string,
 ) => {
-
-  // @ts-expect-error
-  const order = short_order === "desc" ? desc(devices[sort_key]) : asc(devices[sort_key]);
+  const order =
+    // @ts-ignore
+    short_order === "desc" ? desc(devices[sort_key]) : asc(devices[sort_key]);
 
   let whereCondition = eq(devices.tenant_id, tenant_id);
 
-    if (search && search.length > 2) {
+  if (search && search.length > 2) {
     const searchCondition = or(
       ilike(devices.name, `%${search}%`),
       ilike(devices.location, `%${search}%`),
-      ilike(devices.status, `%${search}%`)
+      ilike(devices.status, `%${search}%`),
     );
 
     // @ts-ignore
@@ -84,7 +84,7 @@ export const storePairingCode = async (
   id: string,
   tenant_id: string,
   pairing_key: string,
-  expire_at: Date | undefined| null,
+  expire_at: Date | undefined | null,
 ) => {
   const [device] = await db
     .update(devices)

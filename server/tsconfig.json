@@ -11,7 +11,7 @@
     "paths": {
       "@utils/*": ["utils/*"],
       "@database/*": ["database/*"],
-      "@types/*": ["types/*"],
+      "@apptypes/*": ["types/*"],
       "@routes/*": ["src/routes/*"],
       "@controllers/*": ["src/controllers/*"],
       "@repositories/*": ["src/repositories/*"],

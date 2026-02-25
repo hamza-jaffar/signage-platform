@@ -8,7 +8,6 @@ export const deviceSchema = z.object({
 export const generatePairingSchema = z.object({
   expire_at: z.coerce
     .date()
-    .nullable()
     .optional()
     .refine(
       (date) => {
@@ -17,7 +16,7 @@ export const generatePairingSchema = z.object({
       },
       {
         message: "Expire At must be in future",
-      }
+      },
     ),
   force: z.boolean().optional(),
 });

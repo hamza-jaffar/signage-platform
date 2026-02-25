@@ -11,6 +11,8 @@ import playlistRoutes from "@routes/playlist.routes";
 import { authMiddleware } from "@middlewares/auth.middleware";
 import deviceGroupRoutes from "@routes/device-group.routes";
 import scheduleRoutes from "@routes/schedule.routes";
+import screenRoutes from "@routes/screen.routes";
+import { screenMiddleware } from "@middlewares/screen.middleware";
 
 dotenv.config();
 
@@ -47,6 +49,7 @@ app.use("/api/media", mediaRoutes);
 app.use("/api/playlist", authMiddleware, playlistRoutes);
 app.use("/api/device-group", authMiddleware, deviceGroupRoutes);
 app.use("/api/schedule", authMiddleware, scheduleRoutes);
+app.use("/api/screen", screenMiddleware, screenRoutes);
 
 const PORT = process.env.PORT || 5000;
 

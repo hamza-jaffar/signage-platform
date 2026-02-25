@@ -18,13 +18,20 @@ export const index = async (req: Request) => {
     const page = Number(req.query.page ?? 1);
     const pageSize = Number(req.query.limit ?? 10);
     const offset = (page - 1) * pageSize;
-    const search = (req.query.search as string) ?? '';
+    const search = (req.query.search as string) ?? "";
 
     const sortKey = (req.query.sort_key as string) ?? "created_at";
     const sortOrder =
       (req.query.sort_order as string) === "desc" ? "desc" : "asc";
 
-    const response = await getDevices(pageSize, offset, req.user?.tenant_id, sortKey, sortOrder, search);
+    const response = await getDevices(
+      pageSize,
+      offset,
+      req.user?.tenant_id,
+      sortKey,
+      sortOrder,
+      search,
+    );
     return response;
   } catch (error: any) {
     logger.error(`Error fetching devices list: ${error.message}`);
@@ -125,21 +132,21 @@ export const verifyPairingCode = async (code: string) => {
           "Code is Expired!, Please generate the new code to link this device.",
       };
     }
-    const expireAt = device.pairing_expires_at ?? null; // null means no expiry
-    const token = createToken(expireAt);
-    const hashedToken = createHmac(token, process.env.TOKEN_SECRET!);
+    const expireAt = device.pairing_expires_at ?? null;
+    const rawToken = createToken(expireAt);
+    const signature = createHmac(rawToken, process.env.TOKEN_SECRET!);
+    const signedToken = `${rawToken}.${signature}`;
 
     const result = await storeTokenOfDevice(
       device.id,
       device.tenant_id,
-      hashedToken,
+      signedToken,
     );
 
-    // Return true if success
     return {
       status: true,
       data: {
-        token: token,
+        token: signedToken,
         device: result,
       },
     };

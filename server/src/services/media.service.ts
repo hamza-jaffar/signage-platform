@@ -1,5 +1,5 @@
 import { getMedia, storeMedia } from "@repositories/media.repository";
-import { DefaultMediaData } from "@types/media";
+import type { DefaultMediaData } from "@apptypes/media";
 import { logger } from "@utils/logger";
 import { Request } from "express";
 

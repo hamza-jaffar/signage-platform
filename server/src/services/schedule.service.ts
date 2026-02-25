@@ -53,3 +53,12 @@ export const destroy = async (id: string, tenant_id: string) => {
     throw error;
   }
 };
+
+export const getScheduleByDeviceToken = async (deviceToken: string) => {
+  try {
+    return await scheduleRepository.getScheduleByDeviceToken(deviceToken);
+  } catch (error: any) {
+    logger.error(`Error fetching schedule by deviceToken: ${error.message}`);
+    throw error;
+  }
+};

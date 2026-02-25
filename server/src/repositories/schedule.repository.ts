@@ -1,8 +1,17 @@
 import { db } from "@database/index";
-import { playlist, schedule } from "@database/migrations/playlist";
-import { deviceGroup } from "@database/migrations/devices";
+import {
+  platlistItem,
+  playlist,
+  schedule,
+} from "@database/migrations/playlist";
+import { media } from "@database/migrations/media";
+import {
+  devices,
+  deviceGroup,
+  deviceGroupMemeber,
+} from "@database/migrations/devices";
 import { createScheduleSchemaType } from "@schemas/playlist.schema";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, lte, gte } from "drizzle-orm";
 
 export const getSchedules = async (tenant_id: string) => {
   const data = await db
@@ -59,6 +68,50 @@ export const getScheduleById = async (id: string, tenant_id: string) => {
     .leftJoin(playlist, eq(schedule.playlist_id, playlist.id))
     .leftJoin(deviceGroup, eq(schedule.device_group_id, deviceGroup.id))
     .where(and(eq(schedule.id, id), eq(schedule.tenant_id, tenant_id)));
+
+  return data;
+};
+
+export const getScheduleByDeviceToken = async (deviceToken: string) => {
+  const now = new Date();
+  const data = await db
+    .select({
+      id: schedule.id,
+      schedule_name: schedule.name,
+      playlist: {
+        id: playlist.id,
+        name: playlist.name,
+      },
+      items: {
+        id: platlistItem.id,
+        display_order: platlistItem.display_order,
+        duration: platlistItem.duration,
+        media: {
+          id: media.id,
+          type: media.type,
+          filename: media.filename,
+          file_path: media.file_path,
+          checksum: media.checksum,
+        },
+      },
+    })
+    .from(schedule)
+    .innerJoin(
+      deviceGroupMemeber,
+      eq(schedule.device_group_id, deviceGroupMemeber.group_id),
+    )
+    .innerJoin(devices, eq(deviceGroupMemeber.device_id, devices.id))
+    .innerJoin(playlist, eq(schedule.playlist_id, playlist.id))
+    .innerJoin(platlistItem, eq(playlist.id, platlistItem.playlist_id))
+    .innerJoin(media, eq(platlistItem.media_id, media.id))
+    .where(
+      and(
+        eq(devices.device_token, deviceToken),
+        lte(schedule.start_date, now),
+        gte(schedule.end_date, now),
+      ),
+    )
+    .orderBy(platlistItem.display_order);
 
   return data;
 };
