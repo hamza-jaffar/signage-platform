@@ -1,4 +1,4 @@
-import Otp from "./pages/otp.tsx";
+import Otp from "@/pages/otp.tsx";
 
 const App = () => {
     return (
