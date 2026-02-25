@@ -23,7 +23,27 @@ export const getContent = async (req: Request, res: Response) => {
       name: data[0].schedule_name,
       playlist: data[0].playlist,
       items: data
-        .map((row: any) => row.items)
+        .map((row: any) => {
+          const {
+            media_id,
+            media_type,
+            media_filename,
+            media_file_path,
+            media_checksum,
+            ...itemProps
+          } = row.items;
+
+          return {
+            ...itemProps,
+            media: {
+              id: media_id,
+              type: media_type,
+              filename: media_filename,
+              file_path: media_file_path,
+              checksum: media_checksum,
+            },
+          };
+        })
         .filter((item: any) => item.id !== null),
     };
 

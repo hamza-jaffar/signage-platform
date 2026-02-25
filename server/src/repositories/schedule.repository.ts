@@ -86,13 +86,11 @@ export const getScheduleByDeviceToken = async (deviceToken: string) => {
         id: platlistItem.id,
         display_order: platlistItem.display_order,
         duration: platlistItem.duration,
-        media: {
-          id: media.id,
-          type: media.type,
-          filename: media.filename,
-          file_path: media.file_path,
-          checksum: media.checksum,
-        },
+        media_id: media.id,
+        media_type: media.type,
+        media_filename: media.filename,
+        media_file_path: media.file_path,
+        media_checksum: media.checksum,
       },
     })
     .from(schedule)
