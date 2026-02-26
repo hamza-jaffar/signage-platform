@@ -121,6 +121,16 @@ export const verifyPairingCode = async (code: string) => {
     const device = await findDeviceByPairingCode(
       createHmac(code, process.env.PAIRING_SECRET!),
     );
+
+    console.log(`Code is ${code}`);
+
+    if (!device) {
+      return {
+        status: false,
+        message: "Invalid pairing code. Please check and try again.",
+      };
+    }
+
     if (
       device.pairing_expires_at &&
       device.pairing_expires_at.getTime() < Date.now()
@@ -145,10 +155,12 @@ export const verifyPairingCode = async (code: string) => {
 
     return {
       status: true,
-      data: {
-        token: signedToken,
-        device: result,
-      },
+      data: [
+        {
+          token: signedToken,
+          device: result,
+        },
+      ],
     };
   } catch (error: any) {
     logger.error(`Error fetching device by pairing code: ${error.message}`);
