@@ -72,7 +72,26 @@ export const update = async (
 ) => {
   try {
     return await db.transaction(async (tx) => {
-      const updatedPlaylist = await updatePlaylist(tx, playlist_id, req);
+      const updatedPlaylist = await updatePlaylist(tx, playlist_id, {
+        name: req.name,
+        description: req.description,
+      });
+
+      if (req.medias) {
+        await deletePlaylistItems(tx, playlist_id);
+        if (req.medias.length > 0) {
+          await createPlaylistItems(
+            tx,
+            req.medias.map((media, index) => ({
+              playlist_id,
+              media_id: media.id,
+              duration: media.duration,
+              display_order: index + 1,
+            })),
+          );
+        }
+      }
+
       return updatedPlaylist;
     });
   } catch (error: any) {
