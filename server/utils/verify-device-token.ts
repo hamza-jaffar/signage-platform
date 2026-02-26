@@ -1,0 +1,38 @@
+import crypto from "crypto";
+import { logger } from "@utils/logger";
+
+export const verifyDeviceToken = (token: string) => {
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    logger.warn("Invalid token format");
+    return { message: "Unauthorized - Invalid token" };
+  }
+
+  const [uuid, timestampStr, signature] = parts;
+
+  const rawToken = `${uuid}.${timestampStr}`;
+
+  const expectedSignature = crypto
+    .createHmac("sha256", process.env.TOKEN_SECRET!)
+    .update(rawToken)
+    .digest("hex");
+
+  // Prevent timing attack & length mismatch crash
+  if (
+    signature.length !== expectedSignature.length ||
+    !crypto.timingSafeEqual(
+      Buffer.from(signature),
+      Buffer.from(expectedSignature),
+    )
+  ) {
+    logger.warn("Invalid token signature");
+    return { message: "Unauthorized - Invalid token" };
+  }
+
+  // Expiration check
+  const timestamp = Number(timestampStr);
+  if (timestamp !== 0 && Date.now() > timestamp) {
+    logger.warn("Token expired");
+    return { message: "Unauthorized - Token expired" };
+  }
+};

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import crypto from "crypto";
 import { logger } from "@utils/logger";
+import { verifyDeviceToken } from "@utils/verify-device-token";
 
 export const screenMiddleware = (
   req: Request,
@@ -17,38 +18,10 @@ export const screenMiddleware = (
 
     const token = authHeader.substring(7);
 
-    const parts = token.split(".");
-    if (parts.length !== 3) {
-      logger.warn("Invalid token format");
-      return res.status(401).json({ message: "Unauthorized - Invalid token" });
-    }
+    const result = verifyDeviceToken(token);
 
-    const [uuid, timestampStr, signature] = parts;
-
-    const rawToken = `${uuid}.${timestampStr}`;
-
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.TOKEN_SECRET!)
-      .update(rawToken)
-      .digest("hex");
-
-    // Prevent timing attack & length mismatch crash
-    if (
-      signature.length !== expectedSignature.length ||
-      !crypto.timingSafeEqual(
-        Buffer.from(signature),
-        Buffer.from(expectedSignature),
-      )
-    ) {
-      logger.warn("Invalid token signature");
-      return res.status(401).json({ message: "Unauthorized - Invalid token" });
-    }
-
-    // Expiration check
-    const timestamp = Number(timestampStr);
-    if (timestamp !== 0 && Date.now() > timestamp) {
-      logger.warn("Token expired");
-      return res.status(401).json({ message: "Unauthorized - Token expired" });
+    if (result) {
+      return res.status(401).json(result);
     }
 
     req.deviceToken = token;
