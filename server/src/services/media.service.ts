@@ -1,6 +1,6 @@
 import { getMedia, storeMedia } from "@repositories/media.repository";
 import type { DefaultMediaData } from "@apptypes/media";
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 import { Request } from "express";
 
 export const store = async (req: Request) => {

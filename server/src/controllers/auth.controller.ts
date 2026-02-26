@@ -1,7 +1,11 @@
-import { loginSchema, signupSchema, editProfileSchema } from "@schemas/auth.schema";
+import {
+  loginSchema,
+  signupSchema,
+  editProfileSchema,
+} from "@schemas/auth.schema";
 import { Request, Response } from "express";
 import * as authService from "@services/auth.service";
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 
 export const login = async (req: Request, res: Response) => {
   try {
@@ -72,7 +76,9 @@ export const profile = async (req: Request, res: Response) => {
   } catch (error: any) {
     logger.error(`Profile error: ${error.message}`);
     const statusCode = error.message === "User not found" ? 404 : 500;
-    return res.status(statusCode).json({ message: error.message || "Something went wrong!" });
+    return res
+      .status(statusCode)
+      .json({ message: error.message || "Something went wrong!" });
   }
 };
 
@@ -97,7 +103,8 @@ export const editProfile = async (req: Request, res: Response) => {
     if (Object.keys(validated.data).length === 0) {
       logger.warn("Empty profile update request");
       return res.status(400).json({
-        message: "Please provide at least one field to update (name, username, or email)",
+        message:
+          "Please provide at least one field to update (name, username, or email)",
       });
     }
 
@@ -106,9 +113,15 @@ export const editProfile = async (req: Request, res: Response) => {
     return res.json(result);
   } catch (error: any) {
     logger.error(`Error updating profile: ${error.message}`);
-    const statusCode = error.message === "User not found" ? 404 :
-                      error.message === "Email already exists" || error.message === "Username already exists" ? 409 :
-                      500;
-    return res.status(statusCode).json({ message: error.message || "Something went wrong!" });
+    const statusCode =
+      error.message === "User not found"
+        ? 404
+        : error.message === "Email already exists" ||
+            error.message === "Username already exists"
+          ? 409
+          : 500;
+    return res
+      .status(statusCode)
+      .json({ message: error.message || "Something went wrong!" });
   }
 };

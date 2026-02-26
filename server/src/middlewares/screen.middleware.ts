@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import crypto from "crypto";
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 import { verifyDeviceToken } from "@utils/verify-device-token";
 
 export const screenMiddleware = (

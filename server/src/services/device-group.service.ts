@@ -5,7 +5,7 @@ import {
   createDeviceGroupSchemaType,
   updateDeviceGroupSchemaType,
 } from "@schemas/device-group.schema";
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 
 export const index = async (tenant_id: string) => {
   try {

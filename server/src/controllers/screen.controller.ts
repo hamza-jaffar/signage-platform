@@ -1,4 +1,4 @@
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 import { Request, Response } from "express";
 import * as scheduleService from "@services/schedule.service";
 

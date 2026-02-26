@@ -1,6 +1,6 @@
 import { createScheduleSchema } from "@schemas/playlist.schema";
 import * as scheduleService from "@services/schedule.service";
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 import { Request, Response } from "express";
 
 export const index = async (req: Request, res: Response) => {

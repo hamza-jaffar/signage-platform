@@ -5,7 +5,7 @@ import {
   updateDeviceGroupSchema,
 } from "@schemas/device-group.schema";
 import * as deviceGroupService from "@services/device-group.service";
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 import { Request, Response } from "express";
 
 export const index = async (req: Request, res: Response) => {
