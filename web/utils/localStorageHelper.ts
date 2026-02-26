@@ -1,6 +1,5 @@
 "use client";
 
-// Helper for localStorage operations
 export const localStorageHelper = {
   set(key: string, value: any) {
     if (typeof window !== "undefined") {

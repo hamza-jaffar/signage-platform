@@ -151,13 +151,10 @@ const Player = () => {
           className="max-h-full max-w-full object-contain"
           key={currentItem.id}
           onEnded={() => {
-            // If video ends before duration, we still let the duration timer handle it
-            // or we could force skip here if needed.
           }}
         />
       )}
 
-      {/* Subtle overlay for schedule info */}
       <div className="absolute bottom-4 left-4 opacity-0 hover:opacity-100 transition-opacity bg-black/50 backdrop-blur-md px-4 py-2 rounded-lg text-xs text-white">
         <p className="font-bold">{schedule.name}</p>
         <p className="text-gray-300">
