@@ -147,7 +147,6 @@ const Player = () => {
         <video
           src={mediaUrl}
           autoPlay
-          muted
           playsInline
           className="max-h-full max-w-full object-contain"
           key={currentItem.id}
