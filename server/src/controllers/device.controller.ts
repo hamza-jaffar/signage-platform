@@ -179,7 +179,7 @@ export const verifyPairingCode = async (req: Request, res: Response) => {
     if (verified.status === true) {
       return res.json(verified.data);
     } else {
-      return res.sendStatus(401).json(verified.message);
+      return res.status(401).json({ message: verified.message });
     }
   } catch (error: any) {
     logger.error(`Error verifing paring code for device: ${error.message}`);
