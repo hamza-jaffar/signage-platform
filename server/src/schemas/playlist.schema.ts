@@ -14,6 +14,14 @@ export const createPlaylistSchema = z.object({
 export const updatePlaylistSchema = z.object({
   name: z.string().min(1, "Playlist name is required").optional(),
   description: z.string().optional(),
+  medias: z
+    .array(
+      z.object({
+        id: z.string(),
+        duration: z.number(),
+      }),
+    )
+    .optional(),
 });
 
 export const addMediaToPlaylistSchema = z.object({
