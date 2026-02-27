@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import {useEffect, useState} from "react";
-import {localStorageHelper} from "@/lib/localstorage-helper.ts";
+import { useEffect, useState } from "react";
+import { localStorageHelper } from "@/lib/localstorage-helper.ts";
 
 interface UseFetchOptions {
     isProtected?: boolean; // if true, add Authorization header
@@ -19,7 +19,10 @@ export function useFetch<T = any>(url: string, options?: UseFetchOptions) {
     const refetch = () => setTrigger(prev => prev + 1);
 
     useEffect(() => {
-        if (!url) return;
+        if (!url) {
+            setLoading(false);
+            return;
+        }
 
         const controller = new AbortController();
         const signal = controller.signal;
@@ -60,5 +63,5 @@ export function useFetch<T = any>(url: string, options?: UseFetchOptions) {
         return () => controller.abort();
     }, [url, options?.isProtected, options?.method, JSON.stringify(options?.body), trigger]);
 
-    return {data, loading, error, refetch};
+    return { data, loading, error, refetch };
 }
