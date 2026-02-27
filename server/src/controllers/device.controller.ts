@@ -4,7 +4,7 @@ import {
   verifyPairingCodeSchema,
 } from "@schemas/device.schema";
 import * as deviceService from "@services/device.service";
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 import { Request, Response } from "express";
 
 // Get list of devices with pagination

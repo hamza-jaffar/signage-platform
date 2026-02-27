@@ -1,6 +1,6 @@
 import * as scheduleRepository from "@repositories/schedule.repository";
 import { createScheduleSchemaType } from "@schemas/playlist.schema";
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 
 export const index = async (tenant_id: string) => {
   try {

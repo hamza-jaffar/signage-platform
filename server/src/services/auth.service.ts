@@ -11,8 +11,8 @@ import {
   loginRequest,
   editProfileRequest,
 } from "@schemas/auth.schema";
-import { generateToken } from "@utils/jwt";
-import { logger } from "@utils/logger";
+import { generateToken } from "@config/jwt";
+import { logger } from "@config/logger";
 import bcrypt from "bcrypt";
 
 export const signup = async (data: signupRequest) => {

@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import { verifyToken } from "@utils/jwt";
-import { logger } from "@utils/logger";
+import { verifyToken } from "@config/jwt";
+import { logger } from "@config/logger";
 
 export const authMiddleware = (
   req: Request,

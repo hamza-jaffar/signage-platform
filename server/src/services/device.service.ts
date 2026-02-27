@@ -10,7 +10,7 @@ import {
 } from "@repositories/device.repository";
 import { deviceRequest } from "@schemas/device.schema";
 import { createHmac, createPairingCode, createToken } from "@utils/heplers";
-import { logger } from "@utils/logger";
+import { logger } from "@config/logger";
 import { Request } from "express";
 
 export const index = async (req: Request) => {
