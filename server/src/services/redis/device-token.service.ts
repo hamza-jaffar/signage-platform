@@ -2,8 +2,7 @@ import { logger } from "@config/logger";
 import redis from "@config/redis";
 import { convertTimeStampToSecond } from "@utils/heplers";
 import { splitDeviceToken } from "@utils/verify-device-token";
-
-export const DEVICE_TOKEN_PREFIX = "device.token";
+import { DEVICE_TOKEN_PREFIX } from "./contant";
 
 export const storeDeviceToken = async (token: string) => {
   try {

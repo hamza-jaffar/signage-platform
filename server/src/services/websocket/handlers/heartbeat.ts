@@ -1,7 +1,7 @@
 import { WebSocketServer } from "ws";
 import { ClientWebSocket } from "../types";
 import { updateDeviceStatus } from "@repositories/device.repository";
-import { devices } from "../store";
+import { removeActiveDevice } from "@services/redis/active-device.service";
 
 export const setupHeartbeat = (wss: WebSocketServer) => {
   const interval = setInterval(() => {
@@ -11,7 +11,7 @@ export const setupHeartbeat = (wss: WebSocketServer) => {
         if (ws.token) {
           console.log(`Heartbeat missed. Marking device ${ws.token} offline.`);
           updateDeviceStatus(ws.token, "offline").catch(console.error);
-          devices.delete(ws.token);
+          removeActiveDevice(ws.token);
         }
         return ws.terminate();
       }

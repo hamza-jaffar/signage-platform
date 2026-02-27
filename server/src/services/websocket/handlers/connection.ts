@@ -4,7 +4,7 @@ import { ClientWebSocket } from "../types";
 import { verifyDeviceToken } from "@utils/verify-device-token";
 import { updateDeviceStatus } from "@repositories/device.repository";
 import { handleMessage } from "./message";
-import { devices } from "../store";
+import { removeActiveDevice } from "@services/redis/active-device.service";
 
 export const handleConnection = (ws: ClientWebSocket, req: IncomingMessage) => {
   console.log("Client connected");
@@ -38,7 +38,7 @@ export const handleConnection = (ws: ClientWebSocket, req: IncomingMessage) => {
       updateDeviceStatus(ws.token, "offline").catch((err) =>
         console.error("Error setting offline status:", err),
       );
-      devices.delete(ws.token);
+      removeActiveDevice(ws.token);
     }
   });
 

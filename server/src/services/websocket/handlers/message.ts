@@ -1,8 +1,7 @@
 import { ClientWebSocket } from "../types";
-import { devices } from "../store";
 import { updateDeviceStatus } from "@repositories/device.repository";
-
-const DEVICE_PREFIX = "device";
+import { DEVICE_PREFIX } from "@services/redis/contant";
+import { storeActiveDevice } from "@services/redis/active-device.service";
 
 export const handleMessage = (ws: ClientWebSocket, message: string) => {
   console.log(`Received message => ${message}`);
@@ -12,7 +11,7 @@ export const handleMessage = (ws: ClientWebSocket, message: string) => {
 
     if (data.type === `${DEVICE_PREFIX}.register`) {
       if (ws.token) {
-        devices.set(ws.token, ws);
+        storeActiveDevice(ws.token);
         updateDeviceStatus(ws.token, "active").catch((err) =>
           console.error("Error setting active status:", err),
         );
