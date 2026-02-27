@@ -14,3 +14,26 @@ export function createToken(expire_at: Date | null): string {
   const token = crypto.randomUUID();
   return `${token}.${expire_at ? expire_at.getTime() : 0}`;
 }
+
+export function convertTimeStampToSecond(timestamp: number): number {
+  const nowMs = Date.now();
+  const nowSeconds = Math.floor(nowMs / 1000);
+
+  if (timestamp === 0) {
+    return 0;
+  }
+
+  let seconds: number;
+
+  if (timestamp > 1e12) {
+    seconds = Math.floor((timestamp - nowMs) / 1000);
+  } else {
+    seconds = timestamp - nowSeconds;
+  }
+
+  if (seconds < 0) {
+    return -1;
+  }
+
+  return seconds;
+}

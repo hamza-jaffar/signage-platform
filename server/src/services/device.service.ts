@@ -12,6 +12,7 @@ import { deviceRequest } from "@schemas/device.schema";
 import { createHmac, createPairingCode, createToken } from "@utils/heplers";
 import { logger } from "@config/logger";
 import { Request } from "express";
+import * as RedisDeviceTokenService from "@services/redis/device-token.service";
 
 export const index = async (req: Request) => {
   try {
@@ -117,12 +118,9 @@ export const generatePairingCode = async (
 
 export const verifyPairingCode = async (code: string) => {
   try {
-    // Find the device
     const device = await findDeviceByPairingCode(
       createHmac(code, process.env.PAIRING_SECRET!),
     );
-
-    console.log(`Code is ${code}`);
 
     if (!device) {
       return {
@@ -135,7 +133,6 @@ export const verifyPairingCode = async (code: string) => {
       device.pairing_expires_at &&
       device.pairing_expires_at.getTime() < Date.now()
     ) {
-      // Return false if expired
       return {
         status: false,
         message:
@@ -146,6 +143,13 @@ export const verifyPairingCode = async (code: string) => {
     const rawToken = createToken(expireAt);
     const signature = createHmac(rawToken, process.env.TOKEN_SECRET!);
     const signedToken = `${rawToken}.${signature}`;
+
+    const redisResult =
+      await RedisDeviceTokenService.storeDeviceToken(signedToken);
+
+    if (!redisResult) {
+      throw new Error("Please try again later");
+    }
 
     const result = await storeTokenOfDevice(
       device.id,

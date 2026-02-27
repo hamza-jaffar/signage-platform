@@ -5,6 +5,8 @@ import { verifyDeviceToken } from "@utils/verify-device-token";
 
 const devices = new Map();
 
+const DEVICE_PREFIX = "device";
+
 export const setupWebSocket = (server: Server) => {
   const wss = new WebSocketServer({ server });
 
@@ -30,12 +32,12 @@ export const setupWebSocket = (server: Server) => {
 
       const data = JSON.parse(message);
 
-      if (data.type === "device.register") {
+      if (data.type === `${DEVICE_PREFIX}.register`) {
         devices.set(token, ws);
         console.log(`Device ${token} registered`);
       }
 
-      if (data.type === "device.heartbeat") {
+      if (data.type === `${DEVICE_PREFIX}.heartbeat`) {
         console.log(`Heartbeat from ${token}`);
       }
     });
