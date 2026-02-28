@@ -13,6 +13,7 @@ import {localStorageHelper} from "@/lib/localstorage-helper.ts";
 import {toast} from "sonner";
 import ConnectDeviceModal from "@/modals/devices/connect-device.tsx";
 import ShowCodeModal from "@/modals/devices/show-code-modal.tsx";
+import { useWebsocket } from "@/hooks/use-websocket";
 
 const SERVER_BASE_URL = import.meta.env.VITE_SEVER_URL;
 
@@ -237,6 +238,20 @@ const DeviceDataTable = () => {
             setDevices(data.devicesList);
         }
     }, [data?.devicesList]);
+
+    useWebsocket((message) => {
+        if (message.type === "DEVICE_STATUS_UPDATE") {
+            const { deviceToken, status } = message.payload;
+            setDevices((prev) =>
+                prev.map((device) => {
+                    if (device.device_token === deviceToken) {
+                        return { ...device, status };
+                    }
+                    return device;
+                })
+            );
+        }
+    });
 
     return (
         <div className="space-y-4">
