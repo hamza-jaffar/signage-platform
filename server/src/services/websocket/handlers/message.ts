@@ -2,6 +2,7 @@ import { ClientWebSocket } from "../types";
 import { updateDeviceStatus } from "@repositories/device.repository";
 import { DEVICE_PREFIX } from "@services/redis/contant";
 import { storeActiveDevice } from "@services/redis/active-device.service";
+import { broadcastDeviceStatusToDashboard } from "./dashboard";
 
 export const handleMessage = (ws: ClientWebSocket, message: string) => {
   console.log(`Received message => ${message}`);
@@ -15,6 +16,10 @@ export const handleMessage = (ws: ClientWebSocket, message: string) => {
         updateDeviceStatus(ws.token, "active").catch((err) =>
           console.error("Error setting active status:", err),
         );
+        broadcastDeviceStatusToDashboard({
+          type: "DEVICE_STATUS_UPDATE",
+          payload: { deviceToken: ws.token, status: "active" },
+        });
       }
     }
   } catch (error) {
