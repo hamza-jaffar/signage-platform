@@ -1,0 +1,58 @@
+import type { PlaylistItem, Schedule } from "../../core/types/schedule";
+
+interface MediaRendererProps {
+  schedule: Schedule;
+  currentItem: PlaylistItem;
+  currentIndex: number;
+}
+
+export function MediaRenderer({ schedule, currentItem, currentIndex }: MediaRendererProps) {
+  // Check if file_path is already a full URL
+  const mediaUrl = currentItem.media.file_path.startsWith("http")
+    ? currentItem.media.file_path
+    : `${import.meta.env.VITE_API_URL}${currentItem.media.file_path}`;
+
+  return (
+    <div className="h-screen w-screen bg-black overflow-hidden flex items-center justify-center">
+      {currentItem.media.type.startsWith("image") ? (
+        <img
+          src={mediaUrl}
+          alt={currentItem.media.filename}
+          className="max-h-full max-w-full animate-fade-in"
+          key={currentItem.id} // Re-render animation on key change
+        />
+      ) : (
+        <video
+          src={mediaUrl}
+          autoPlay
+          muted // Auto-play policies generally require muted for video
+          playsInline
+          className="max-h-full max-w-full object-contain"
+          key={currentItem.id}
+          onEnded={() => {
+            // Video ends naturally; hook timer still manages next tick.
+            // This event is here so later we can hook it directly to usePlayerLogic tick if needed.
+          }}
+        />
+      )}
+
+      {/* Optional Debug / Info overlay */}
+      <div className="absolute bottom-4 left-4 opacity-0 hover:opacity-100 transition-opacity bg-black/50 backdrop-blur-md px-4 py-2 rounded-lg text-xs text-white">
+        <p className="font-bold">{schedule.name}</p>
+        <p className="text-gray-300">
+          Item {currentIndex + 1} of {schedule.items.length}
+        </p>
+      </div>
+
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        .animate-fade-in {
+          animation: fadeIn 0.8s ease-out forwards;
+        }
+      `}</style>
+    </div>
+  );
+}
