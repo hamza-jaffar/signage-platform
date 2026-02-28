@@ -15,26 +15,29 @@ const Player = () => {
     const token = localStorageHelper.get("token");
     if (token) {
       const ws = websocketService.connect(token);
+
+      ws.onCommand((data) => {
+        if (data.type === "device.reload") {
+          console.log("Device reload command received");
+          fetchSchedule();
+        }
+      });
+
       return () => ws.disconnect();
     }
-  }, []);
+  }, [fetchSchedule]);
 
   if (loading) {
     return <LoadingScreen />;
   }
 
   if (error || !schedule || schedule.items.length === 0 || !currentItem) {
-    return (
-      <ErrorScreen 
-        error={error} 
-        onRetry={fetchSchedule} 
-      />
-    );
+    return <ErrorScreen error={error} onRetry={fetchSchedule} />;
   }
 
   return (
-    <MediaRenderer 
-       schedule={schedule}
+    <MediaRenderer
+      schedule={schedule}
       currentItem={currentItem}
       currentIndex={currentIndex}
     />
