@@ -5,8 +5,11 @@ import { handleConnection } from "./websocket/handlers/connection";
 import { ClientWebSocket } from "./websocket/types";
 import { IncomingMessage } from "http";
 
+let wssInstance: WebSocketServer | null = null;
+
 export const setupWebSocket = (server: Server) => {
   const wss = new WebSocketServer({ server });
+  wssInstance = wss;
 
   setupHeartbeat(wss);
 
@@ -16,3 +19,5 @@ export const setupWebSocket = (server: Server) => {
 
   return wss;
 };
+
+export const getWss = () => wssInstance;

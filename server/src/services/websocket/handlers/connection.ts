@@ -5,6 +5,7 @@ import { verifyDeviceToken } from "@utils/verify-device-token";
 import { updateDeviceStatus } from "@repositories/device.repository";
 import { handleMessage } from "./message";
 import { removeActiveDevice } from "@services/redis/active-device.service";
+import { broadcastDeviceStatusToDashboard } from "./dashboard";
 
 export const handleConnection = (ws: ClientWebSocket, req: IncomingMessage) => {
   console.log("Client connected");
@@ -15,11 +16,7 @@ export const handleConnection = (ws: ClientWebSocket, req: IncomingMessage) => {
 
   const parsedUrl = url.parse(req.url || "", true);
   const token = parsedUrl.query.token as string;
-  let type = parsedUrl.query.type as "player" | "dashboard";
-
-  if (!type) {
-    type = "player";
-  }
+  const type = (parsedUrl.query.type as "player" | "dashboard") ?? "player";
 
   if (type !== "player" && type !== "dashboard") {
     ws.close(1008, "Invalid type");
@@ -52,6 +49,10 @@ export const handleConnection = (ws: ClientWebSocket, req: IncomingMessage) => {
         console.error("Error setting offline status:", err),
       );
       removeActiveDevice(ws.token);
+      broadcastDeviceStatusToDashboard({
+        type: "DEVICE_STATUS_UPDATE",
+        payload: { deviceToken: ws.token, status: "offline" },
+      });
     }
   });
 
