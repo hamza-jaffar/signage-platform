@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSchedule } from "@/core/hooks/useSchedule";
 import { usePlayerLogic } from "@/core/hooks/usePlayerLogic";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
@@ -10,11 +10,13 @@ import { localStorageHelper } from "@/lib/localstorage-helper";
 const Player = () => {
   const { schedule, loading, error, fetchSchedule } = useSchedule();
   const { currentIndex, currentItem } = usePlayerLogic(schedule);
+  const wsRef = useRef<any>(null);
 
   useEffect(() => {
     const token = localStorageHelper.get("token");
     if (token) {
       const ws = websocketService.connect(token);
+      wsRef.current = ws;
 
       ws.onCommand((data) => {
         if (data.type === "device.reload") {
@@ -23,9 +25,23 @@ const Player = () => {
         }
       });
 
-      return () => ws.disconnect();
+      return () => {
+        ws.disconnect();
+        wsRef.current = null;
+      };
     }
   }, [fetchSchedule]);
+
+  useEffect(() => {
+    if (wsRef.current && currentItem) {
+      wsRef.current.sendCommand({
+        type: "device.current-media",
+        payload: {
+          mediaId: currentItem.media.id,
+        },
+      });
+    }
+  }, [currentItem]);
 
   if (loading) {
     return <LoadingScreen />;
