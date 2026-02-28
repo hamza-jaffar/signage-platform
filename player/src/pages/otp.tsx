@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useRef, type ChangeEvent, type KeyboardEvent } from "react";
-import { localStorageHelper } from "../lib/localstorage-helper";
+import { localStorageHelper } from "@/lib/localstorage-helper";
 
 const Otp = () => {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
