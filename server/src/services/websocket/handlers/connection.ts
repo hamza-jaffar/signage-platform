@@ -15,26 +15,39 @@ export const handleConnection = (ws: ClientWebSocket, req: IncomingMessage) => {
 
   const parsedUrl = url.parse(req.url || "", true);
   const token = parsedUrl.query.token as string;
+  let type = parsedUrl.query.type as "player" | "dashboard";
 
-  if (!token) {
-    ws.close(1008, "Token required");
+  if (!type) {
+    type = "player";
+  }
+
+  if (type !== "player" && type !== "dashboard") {
+    ws.close(1008, "Invalid type");
     return;
   }
 
-  const result = verifyDeviceToken(token);
+  if (type === "player") {
+    if (!token) {
+      ws.close(1008, "Token required");
+      return;
+    }
 
-  if (result) {
-    ws.close(1008, result.message);
-    return;
+    const result = verifyDeviceToken(token);
+
+    if (result) {
+      ws.close(1008, result.message);
+      return;
+    }
   }
 
+  ws.type = type;
   ws.token = token;
 
   ws.on("message", (message: string) => handleMessage(ws, message));
 
   ws.on("close", () => {
     console.log("Client disconnected");
-    if (ws.token) {
+    if (ws.token && ws.type === "player") {
       updateDeviceStatus(ws.token, "offline").catch((err) =>
         console.error("Error setting offline status:", err),
       );
