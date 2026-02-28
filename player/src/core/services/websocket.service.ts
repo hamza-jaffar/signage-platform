@@ -1,23 +1,42 @@
-/**
- * Stub for WebSocket service.
- * Designed to connect to the backend server and listen for real-time commands
- * such as content updates, device pairing, and heartbeat ping/pongs.
- */
 export const websocketService = {
   connect: (token: string) => {
-    // TODO: Implement actual WebSocket logic
-    console.log("WebSocket connect stub called with token:", token);
+    const ws: WebSocket = new WebSocket(
+      `${import.meta.env.VITE_WS_URL}?token=${token}`,
+    );
+    const commandCallbacks: Array<(command: any) => void> = [];
+
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ type: "device.register" }));
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        commandCallbacks.forEach((cb) => cb(data));
+      } catch (err) {}
+    };
+
+    ws.onclose = (event) => {
+      console.log("WebSocket disconnected", event.reason);
+    };
+
+    ws.onerror = (err) => {
+      console.error("WebSocket error:", err);
+    };
 
     return {
       disconnect: () => {
-        console.log("WebSocket disconnect stub called");
+        ws.close();
       },
       onCommand: (callback: (command: any) => void) => {
-        // Register the callback to handle commands from server
-        console.log(
-          "Registered command callback:",
-          callback.toString().substring(0, 10),
-        );
+        commandCallbacks.push(callback);
+      },
+      sendCommand: (payload: any) => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(payload));
+        } else {
+          console.warn("WebSocket not open, cannot send command");
+        }
       },
     };
   },

@@ -1,10 +1,5 @@
 import type { Schedule } from "../types/schedule";
 
-/**
- * Stub for caching service.
- * Once implemented, it will be responsible for caching the schedule
- * and downloading media assets for offline playback.
- */
 export const cacheService = {
   getCachedSchedule: async (): Promise<Schedule | null> => {
     // TODO: Implement reading from IndexedDB or local storage cache
