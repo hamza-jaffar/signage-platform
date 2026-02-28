@@ -2,11 +2,13 @@ import AppLayout from "@/layouts/app-layout.tsx";
 import type { BreadcrumbItem } from "@/types";
 import { useFetch } from "@/hooks/use-fetch.tsx";
 import { useParams } from "react-router-dom";
-import { Loader2, OctagonX } from "lucide-react";
+import { Loader2, OctagonX, RotateCcw } from "lucide-react";
 import type { DeviceTypes } from "@/types/device.ts";
 import { getDeviceStatus } from "@/lib/helpers.ts";
 import { useEffect, useState } from "react";
 import { useWebsocket } from "@/hooks/use-websocket";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 const VITE_SERVER_URL = import.meta.env.VITE_SEVER_URL;
 
@@ -35,11 +37,11 @@ const DeviceShow = () => {
 
   useEffect(() => {
     if (data) {
-        setDeviceData(data as DeviceTypes);
+      setDeviceData(data as DeviceTypes);
     }
   }, [data]);
 
-  useWebsocket((message) => {
+  const { send } = useWebsocket((message) => {
     if (message.type === "DEVICE_STATUS_UPDATE") {
       const { deviceToken, status } = message.payload;
       if (deviceData?.device_token === deviceToken) {
@@ -48,20 +50,39 @@ const DeviceShow = () => {
     }
   });
 
+  const handleReloadDevice = () => {
+    if (!deviceData?.device_token) return;
+
+    send({
+      type: "device.reload",
+      payload: {
+        deviceToken: deviceData.device_token,
+      },
+    });
+
+    toast.success("Reload command sent to device");
+  };
+
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <div className="flex flex-col items-center justify-center w-full min-h-50 mb-4">
         {loading || !deviceData ? (
           <Loader2 className="animate-spin w-8 h-8 text-blue-500" />
         ) : (
-          <Show data={deviceData} />
+          <Show data={deviceData} handleReloadDevice={handleReloadDevice} />
         )}
       </div>
     </AppLayout>
   );
 };
 
-const Show = ({ data }: { data: DeviceTypes }) => {
+const Show = ({
+  data,
+  handleReloadDevice,
+}: {
+  data: DeviceTypes;
+  handleReloadDevice: () => void;
+}) => {
   const status = getDeviceStatus(
     data.device_token,
     data.pairing_code,
@@ -80,6 +101,16 @@ const Show = ({ data }: { data: DeviceTypes }) => {
             <p className="text-sm text-gray-500">
               {data.location || "No location specified"}
             </p>
+          </div>
+          <div>
+            <Button
+              className="cursor-pointer"
+              onClick={handleReloadDevice}
+              disabled={data.status !== "active"}
+            >
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Refresh Device
+            </Button>
           </div>
         </div>
 

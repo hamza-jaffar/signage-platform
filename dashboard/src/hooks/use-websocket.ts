@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { localStorageHelper } from "@/lib/localstorage-helper";
 
 const WS_URL = import.meta.env.VITE_WS_URL || "ws://localhost:5000";
 
 export const useWebsocket = (onMessage?: (data: any) => void) => {
+  const socketRef = useRef<WebSocket | null>(null);
   const onMessageRef = useRef(onMessage);
 
+  // Keep latest callback
   useEffect(() => {
     onMessageRef.current = onMessage;
   }, [onMessage]);
@@ -13,11 +15,12 @@ export const useWebsocket = (onMessage?: (data: any) => void) => {
   useEffect(() => {
     const token = localStorageHelper.get("token");
     if (!token) {
-      console.warn("WebSocket: No token found in localStorage");
+      console.warn("WebSocket: No token found");
       return;
     }
 
     const socket = new WebSocket(`${WS_URL}?type=dashboard&token=${token}`);
+    socketRef.current = socket;
 
     socket.onopen = () => {
       console.log("Dashboard connected to WebSocket");
@@ -26,16 +29,15 @@ export const useWebsocket = (onMessage?: (data: any) => void) => {
     socket.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        if (onMessageRef.current) {
-          onMessageRef.current(data);
-        }
-      } catch (error) {
-        // Silently skip non-JSON messages (like server greeting)
+        onMessageRef.current?.(data);
+      } catch {
+        // Ignore non-JSON messages
       }
     };
 
     socket.onclose = (event) => {
-      console.log("Dashboard disconnected from WebSocket:", event.reason);
+      console.log("Dashboard disconnected:", event.reason);
+      socketRef.current = null;
     };
 
     socket.onerror = (error) => {
@@ -50,5 +52,24 @@ export const useWebsocket = (onMessage?: (data: any) => void) => {
         socket.close();
       }
     };
-  }, []); // Only connect once on mount
+  }, []);
+
+  // ✅ Send function
+  const send = useCallback((payload: any) => {
+    if (!socketRef.current) {
+      console.warn("WebSocket not initialized");
+      return;
+    }
+
+    if (socketRef.current.readyState === WebSocket.OPEN) {
+      socketRef.current.send(JSON.stringify(payload));
+    } else {
+      console.warn(
+        "WebSocket not open. Current state:",
+        socketRef.current.readyState,
+      );
+    }
+  }, []);
+
+  return { send };
 };
