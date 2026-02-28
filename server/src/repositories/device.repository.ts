@@ -123,3 +123,15 @@ export const storeTokenOfDevice = async (
     .returning();
   return device;
 };
+
+export const updateDeviceStatus = async (token: string, status: string) => {
+  const [device] = await db
+    .update(devices)
+    .set({
+      status: status,
+      updated_at: new Date(),
+    })
+    .where(eq(devices.device_token, token))
+    .returning();
+  return device;
+};
