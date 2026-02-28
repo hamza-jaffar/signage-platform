@@ -5,11 +5,14 @@ import { useParams } from "react-router-dom";
 import { Loader2, OctagonX } from "lucide-react";
 import type { DeviceTypes } from "@/types/device.ts";
 import { getDeviceStatus } from "@/lib/helpers.ts";
+import { useEffect, useState } from "react";
+import { useWebsocket } from "@/hooks/use-websocket";
 
 const VITE_SERVER_URL = import.meta.env.VITE_SEVER_URL;
 
 const DeviceShow = () => {
   const { id } = useParams();
+  const [deviceData, setDeviceData] = useState<DeviceTypes | null>(null);
 
   const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -30,13 +33,28 @@ const DeviceShow = () => {
     isProtected: true,
   });
 
+  useEffect(() => {
+    if (data) {
+        setDeviceData(data as DeviceTypes);
+    }
+  }, [data]);
+
+  useWebsocket((message) => {
+    if (message.type === "DEVICE_STATUS_UPDATE") {
+      const { deviceToken, status } = message.payload;
+      if (deviceData?.device_token === deviceToken) {
+        setDeviceData((prev) => (prev ? { ...prev, status } : prev));
+      }
+    }
+  });
+
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <div className="flex flex-col items-center justify-center w-full min-h-50 mb-4">
-        {loading ? (
+        {loading || !deviceData ? (
           <Loader2 className="animate-spin w-8 h-8 text-blue-500" />
         ) : (
-          <Show data={data} />
+          <Show data={deviceData} />
         )}
       </div>
     </AppLayout>

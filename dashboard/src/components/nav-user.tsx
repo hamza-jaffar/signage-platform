@@ -1,10 +1,6 @@
 import {
-  BadgeCheck,
-  Bell,
   ChevronRight,
-  CreditCard,
   LogOut,
-  Sparkles,
   UserCircle,
 } from "lucide-react";
 

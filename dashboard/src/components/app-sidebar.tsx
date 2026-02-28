@@ -6,7 +6,6 @@ import {
   MonitorSmartphone,
   ListMusic,
   CalendarRange,
-  Radio,
 } from "lucide-react";
 
 import { NavMain } from "@/components/nav-main";
