@@ -15,6 +15,7 @@ const VITE_SERVER_URL = import.meta.env.VITE_SEVER_URL;
 const DeviceShow = () => {
   const { id } = useParams();
   const [deviceData, setDeviceData] = useState<DeviceTypes | null>(null);
+  const [currentMedia, setCurrentMedia] = useState<string>("");
 
   const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -48,6 +49,13 @@ const DeviceShow = () => {
         setDeviceData((prev) => (prev ? { ...prev, status } : prev));
       }
     }
+
+    if (message.type === "DEVICE_CURRENT_MEDIA") {
+      const { deviceToken, mediaId } = message.payload;
+      if (deviceData?.device_token === deviceToken) {
+        setCurrentMedia(mediaId);
+      }
+    }
   });
 
   const handleReloadDevice = () => {
@@ -62,6 +70,8 @@ const DeviceShow = () => {
 
     toast.success("Reload command sent to device");
   };
+
+  console.log(currentMedia);
 
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
