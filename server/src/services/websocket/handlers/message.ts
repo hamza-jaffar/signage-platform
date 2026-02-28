@@ -2,7 +2,10 @@ import { ClientWebSocket } from "../types";
 import { updateDeviceStatus } from "@repositories/device.repository";
 import { DEVICE_PREFIX } from "@services/redis/contant";
 import { storeActiveDevice } from "@services/redis/active-device.service";
-import { broadcastDeviceStatusToDashboard } from "./dashboard";
+import {
+  broadcastCurrentMediaToDashboard,
+  broadcastDeviceStatusToDashboard,
+} from "./dashboard";
 import { handleDeviceReload } from "./device";
 
 export const handleMessage = (ws: ClientWebSocket, message: string) => {
@@ -28,6 +31,10 @@ export const handleMessage = (ws: ClientWebSocket, message: string) => {
 
     if (ws.type === "dashboard" && data.type === "device.reload") {
       handleDeviceReload(data.payload.deviceToken);
+    }
+
+    if (data.type === `${DEVICE_PREFIX}.current-media`) {
+      broadcastCurrentMediaToDashboard(data.payload);
     }
   } catch (error) {
     console.error("Invalid JSON received:", message);
