@@ -37,7 +37,6 @@ const Player = () => {
       wsRef.current.sendCommand({
         type: "device.current-media",
         payload: {
-          device_token: localStorageHelper.get("device_token"),
           media_path: currentItem.media.file_path,
         },
       });
