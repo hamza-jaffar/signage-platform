@@ -23,7 +23,7 @@ import type { Schedule, CreateScheduleData } from "@/types/schedule";
 import type { Playlist } from "@/types/playlist";
 import type { DeviceGroup } from "@/types/group";
 import { useFetch } from "@/hooks/use-fetch";
-import { Loader2 } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { localStorageHelper } from "@/lib/localstorage-helper";
 
 interface ScheduleDialogProps {
@@ -50,6 +50,9 @@ export function ScheduleDialog({
     start_date: "",
     end_date: "",
   });
+
+  const [playlistSearch, setPlaylistSearch] = useState("");
+  const [groupSearch, setGroupSearch] = useState("");
 
   const { data: playlists } = useFetch<Playlist[]>(
     `${SERVER_BASE_URL}/api/playlist`,
@@ -80,6 +83,9 @@ export function ScheduleDialog({
         end_date: "",
       });
     }
+    // Reset search when dialog opens/closes
+    setPlaylistSearch("");
+    setGroupSearch("");
   }, [schedule, open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -123,6 +129,14 @@ export function ScheduleDialog({
       setLoading(false);
     }
   };
+
+  const filteredPlaylists = playlists?.filter((p) =>
+    p.name.toLowerCase().includes(playlistSearch.toLowerCase()),
+  );
+
+  const filteredGroups = groups?.filter((g) =>
+    g.name.toLowerCase().includes(groupSearch.toLowerCase()),
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -175,11 +189,27 @@ export function ScheduleDialog({
                     <SelectValue placeholder="Select Playlist" />
                   </SelectTrigger>
                   <SelectContent>
-                    {playlists?.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
+                    <div className="flex items-center px-3 py-2 border-b">
+                      <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+                      <Input
+                        placeholder="Search playlist..."
+                        className="h-8 border-none focus-visible:ring-0 px-0"
+                        value={playlistSearch}
+                        onChange={(e) => setPlaylistSearch(e.target.value)}
+                        onKeyDown={(e) => e.stopPropagation()}
+                      />
+                    </div>
+                    {filteredPlaylists?.length === 0 ? (
+                      <div className="py-6 text-center text-sm">
+                        No playlist found.
+                      </div>
+                    ) : (
+                      filteredPlaylists?.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -195,11 +225,27 @@ export function ScheduleDialog({
                     <SelectValue placeholder="Select Group" />
                   </SelectTrigger>
                   <SelectContent>
-                    {groups?.map((g) => (
-                      <SelectItem key={g.id} value={g.id}>
-                        {g.name}
-                      </SelectItem>
-                    ))}
+                    <div className="flex items-center px-3 py-2 border-b">
+                      <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+                      <Input
+                        placeholder="Search group..."
+                        className="h-8 border-none focus-visible:ring-0 px-0"
+                        value={groupSearch}
+                        onChange={(e) => setGroupSearch(e.target.value)}
+                        onKeyDown={(e) => e.stopPropagation()}
+                      />
+                    </div>
+                    {filteredGroups?.length === 0 ? (
+                      <div className="py-6 text-center text-sm">
+                        No group found.
+                      </div>
+                    ) : (
+                      filteredGroups?.map((g) => (
+                        <SelectItem key={g.id} value={g.id}>
+                          {g.name}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
