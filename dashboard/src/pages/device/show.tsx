@@ -47,14 +47,15 @@ const DeviceShow = () => {
       const { deviceToken, status } = message.payload;
       if (deviceData?.device_token === deviceToken) {
         setDeviceData((prev) => (prev ? { ...prev, status } : prev));
+        if (status === "offline") {
+          setCurrentMedia("");
+        }
       }
     }
 
     if (message.type === "DEVICE_CURRENT_MEDIA") {
-      const { deviceToken, mediaId } = message.payload;
-      if (deviceData?.device_token === deviceToken) {
-        setCurrentMedia(mediaId);
-      }
+      const { media_path } = message.payload;
+      setCurrentMedia(media_path);
     }
   });
 
@@ -71,15 +72,17 @@ const DeviceShow = () => {
     toast.success("Reload command sent to device");
   };
 
-  console.log(currentMedia);
-
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <div className="flex flex-col items-center justify-center w-full min-h-50 mb-4">
         {loading || !deviceData ? (
           <Loader2 className="animate-spin w-8 h-8 text-blue-500" />
         ) : (
-          <Show data={deviceData} handleReloadDevice={handleReloadDevice} />
+          <Show
+            data={deviceData}
+            handleReloadDevice={handleReloadDevice}
+            currentMedia={currentMedia}
+          />
         )}
       </div>
     </AppLayout>
@@ -89,9 +92,11 @@ const DeviceShow = () => {
 const Show = ({
   data,
   handleReloadDevice,
+  currentMedia,
 }: {
   data: DeviceTypes;
   handleReloadDevice: () => void;
+  currentMedia: string;
 }) => {
   const status = getDeviceStatus(
     data.device_token,
@@ -128,9 +133,9 @@ const Show = ({
         <div className="grid md:grid-cols-2 gap-6">
           {/* Media Section */}
           <div className="rounded-xl overflow-hidden bg-gray-100 aspect-video flex items-center justify-center">
-            {data.current_media_id ? (
+            {currentMedia ? (
               <img
-                src={`${VITE_SERVER_URL}/media/${data.current_media_id}`}
+                src={currentMedia}
                 alt={data.name}
                 className="w-full h-full object-cover"
               />

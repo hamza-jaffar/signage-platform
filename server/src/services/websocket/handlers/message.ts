@@ -9,12 +9,8 @@ import {
 import { handleDeviceReload } from "./device";
 
 export const handleMessage = (ws: ClientWebSocket, message: string) => {
-  console.log(`Received message => ${message}`);
-  console.log(`ws.type => ${ws.type}`);
-
   try {
     const data = JSON.parse(message);
-    console.log(`data.type => ${data.type}`);
 
     if (data.type === `${DEVICE_PREFIX}.register`) {
       if (ws.token) {
@@ -34,7 +30,10 @@ export const handleMessage = (ws: ClientWebSocket, message: string) => {
     }
 
     if (data.type === `${DEVICE_PREFIX}.current-media`) {
-      broadcastCurrentMediaToDashboard(data.payload);
+      broadcastCurrentMediaToDashboard({
+        type: "DEVICE_CURRENT_MEDIA",
+        payload: data.payload,
+      });
     }
   } catch (error) {
     console.error("Invalid JSON received:", message);
