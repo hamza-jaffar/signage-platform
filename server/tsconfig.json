@@ -9,16 +9,9 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "paths": {
-      "@utils/*": ["utils/*"],
-      "@config/*": ["src/config/*"],
-      "@database/*": ["database/*"],
-      "@apptypes/*": ["types/*"],
-      "@routes/*": ["src/routes/*"],
-      "@controllers/*": ["src/controllers/*"],
-      "@repositories/*": ["src/repositories/*"],
-      "@schemas/*": ["src/schemas/*"],
-      "@services/*": ["src/services/*"],
-      "@middlewares/*": ["src/middlewares/*"]
+      "@core/*": ["src/core/*"],
+      "@shared/*": ["src/shared/*"],
+      "@modules/*": ["src/modules/*"]
     }
   }
 }

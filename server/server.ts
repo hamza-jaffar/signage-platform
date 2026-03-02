@@ -1,20 +1,20 @@
 import "tsconfig-paths/register";
 import express from "express";
 import dotenv from "dotenv";
-import authRoutes from "@routes/auth.routes";
+import authRoutes from "@modules/auth/auth.routes";
 import rateLimit from "express-rate-limit";
-import deviceRoutes from "@routes/device.routes";
+import deviceRoutes from "@modules/device/device.routes";
 import cors from "cors";
-import mediaRoutes from "@routes/media.routes";
+import mediaRoutes from "@modules/media/media.routes";
 import path from "path";
-import playlistRoutes from "@routes/playlist.routes";
-import { authMiddleware } from "@middlewares/auth.middleware";
-import deviceGroupRoutes from "@routes/device-group.routes";
-import scheduleRoutes from "@routes/schedule.routes";
-import screenRoutes from "@routes/screen.routes";
-import { screenMiddleware } from "@middlewares/screen.middleware";
+import playlistRoutes from "@modules/playlist/playlist.routes";
+import { authMiddleware } from "@core/middlewares/auth.middleware";
+import deviceGroupRoutes from "@modules/device-group/device-group.routes";
+import scheduleRoutes from "@modules/schedule/schedule.routes";
+import screenRoutes from "@modules/screen/screen.routes";
+import { screenMiddleware } from "@core/middlewares/screen.middleware";
 import http from "http";
-import { setupWebSocket } from "@services/websocket.service";
+import { setupWebSocket } from "@core/providers/websocket/websocket.service";
 
 dotenv.config();
 
