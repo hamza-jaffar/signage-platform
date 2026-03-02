@@ -4,9 +4,11 @@ import { DEVICE_PREFIX } from "../../redis/contant";
 import { storeActiveDevice } from "../../redis/active-device.service";
 import {
   broadcastCurrentMediaToDashboard,
+  broadcastDeviceGroupUpdate,
   broadcastDeviceStatusToDashboard,
 } from "./dashboard";
 import { handleDeviceReload } from "./device";
+import { getDeviceGroups } from "@modules/device-group/device-group.repository";
 
 export const handleMessage = (ws: ClientWebSocket, message: string) => {
   try {
@@ -15,12 +17,21 @@ export const handleMessage = (ws: ClientWebSocket, message: string) => {
     if (data.type === `${DEVICE_PREFIX}.register`) {
       if (ws.token) {
         storeActiveDevice(ws.token);
-        updateDeviceStatus(ws.token, "active").catch((err) =>
-          console.error("Error setting active status:", err),
-        );
+        updateDeviceStatus(ws.token, "online")
+          .then(async (device) => {
+            if (device?.tenant_id) {
+              const groups = await getDeviceGroups(device.tenant_id);
+              broadcastDeviceGroupUpdate({
+                type: "DEVICE_GROUP_UPDATE",
+                payload: groups,
+              });
+            }
+          })
+          .catch((err) => console.error("Error setting online status:", err));
+
         broadcastDeviceStatusToDashboard({
           type: "DEVICE_STATUS_UPDATE",
-          payload: { deviceToken: ws.token, status: "active" },
+          payload: { deviceToken: ws.token, status: "online" },
         });
       }
     }

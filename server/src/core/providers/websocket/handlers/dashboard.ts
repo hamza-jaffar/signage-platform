@@ -31,3 +31,18 @@ export const broadcastCurrentMediaToDashboard = (payload: any) => {
     }
   });
 };
+
+export const broadcastDeviceGroupUpdate = (payload: any) => {
+  const wss = getWss();
+  if (!wss) return;
+
+  wss.clients.forEach((client) => {
+    const wsClient = client as ClientWebSocket;
+    if (
+      wsClient.readyState === WebSocket.OPEN &&
+      wsClient.type === "dashboard"
+    ) {
+      wsClient.send(JSON.stringify(payload));
+    }
+  });
+};

@@ -5,7 +5,11 @@ import { verifyDeviceToken } from "@shared/utils/verify-device-token";
 import { updateDeviceStatus } from "@modules/device/device.repository";
 import { handleMessage } from "./message";
 import { removeActiveDevice } from "../../redis/active-device.service";
-import { broadcastDeviceStatusToDashboard } from "./dashboard";
+import {
+  broadcastDeviceGroupUpdate,
+  broadcastDeviceStatusToDashboard,
+} from "./dashboard";
+import { getDeviceGroups } from "@modules/device-group/device-group.repository";
 
 export const handleConnection = async (
   ws: ClientWebSocket,
@@ -48,9 +52,18 @@ export const handleConnection = async (
   ws.on("close", () => {
     console.log("Client disconnected");
     if (ws.token && ws.type === "player") {
-      updateDeviceStatus(ws.token, "offline").catch((err) =>
-        console.error("Error setting offline status:", err),
-      );
+      updateDeviceStatus(ws.token, "offline")
+        .then(async (device) => {
+          if (device?.tenant_id) {
+            const groups = await getDeviceGroups(device.tenant_id);
+            broadcastDeviceGroupUpdate({
+              type: "DEVICE_GROUP_UPDATE",
+              payload: groups,
+            });
+          }
+        })
+        .catch((err) => console.error("Error setting offline status:", err));
+
       removeActiveDevice(ws.token);
       broadcastDeviceStatusToDashboard({
         type: "DEVICE_STATUS_UPDATE",
