@@ -1,7 +1,7 @@
 import type { Config } from "drizzle-kit";
 
 export default {
-  schema: "./database/migrations/**/*.ts",
+  schema: "./src/modules/**/*.schema.ts",
   out: "./database/drizzle",
   dialect: "postgresql",
   dbCredentials: {
