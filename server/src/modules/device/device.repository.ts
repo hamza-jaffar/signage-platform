@@ -148,3 +148,12 @@ export const getDevicesByGroupId = async (groupId: string) => {
 
   return devicesList;
 };
+
+export const getDeviceByToken = async (token: string) => {
+  const [device] = await db
+    .select()
+    .from(devices)
+    .where(eq(devices.device_token, token));
+
+  return device;
+};

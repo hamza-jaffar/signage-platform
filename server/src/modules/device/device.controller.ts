@@ -6,6 +6,60 @@ import {
 import * as deviceService from "./device.service";
 import { logger } from "@core/config/logger";
 import { Request, Response } from "express";
+import { getWss } from "@core/providers/websocket/websocket.service";
+import { ClientWebSocket } from "@core/providers/websocket/types";
+import { getScheduleFromRedis } from "@core/providers/redis/schedule.service";
+import { broadcastScheduleToDevice } from "@core/providers/websocket/handlers/device";
+import { getDeviceByToken } from "./device.repository";
+
+export const broadcastActiveSchedules = async (req: Request, res: Response) => {
+  try {
+    const wss = getWss();
+    if (!wss) {
+      return res.status(500).json({ message: "WebSocket server not running" });
+    }
+
+    const broadcastResults: any[] = [];
+
+    const clients = Array.from(wss.clients) as ClientWebSocket[];
+    const playerClients = clients.filter(
+      (c) => c.type === "player" && c.readyState === 1 && c.token,
+    );
+
+    for (const client of playerClients) {
+      const deviceToken = client.token!;
+      const device = await getDeviceByToken(deviceToken);
+
+      if (device) {
+        const schedule = await getScheduleFromRedis(device.id);
+        if (schedule) {
+          broadcastScheduleToDevice(deviceToken, schedule);
+          broadcastResults.push({
+            deviceId: device.id,
+            deviceName: device.name,
+            status: "broadcasted",
+          });
+        } else {
+          broadcastResults.push({
+            deviceId: device.id,
+            deviceName: device.name,
+            status: "no_schedule",
+          });
+        }
+      }
+    }
+
+    return res.json({
+      message: "Broadcasting completed",
+      results: broadcastResults,
+    });
+  } catch (error: any) {
+    logger.error(`Error broadcasting schedules: ${error.message}`);
+    res.status(500).json({
+      message: "Error broadcasting schedules. Please try again later",
+    });
+  }
+};
 
 // Get list of devices with pagination
 export const index = async (req: Request, res: Response) => {

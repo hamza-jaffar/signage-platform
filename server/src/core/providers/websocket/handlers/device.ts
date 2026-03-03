@@ -23,3 +23,26 @@ export const handleDeviceReload = (deviceToken: string) => {
     }
   });
 };
+
+export const broadcastScheduleToDevice = (
+  deviceToken: string,
+  scheduleData: any,
+) => {
+  const wss = getWss();
+  if (!wss) return;
+
+  wss.clients.forEach((client) => {
+    const wsClient = client as ClientWebSocket;
+    if (
+      wsClient.readyState === WebSocket.OPEN &&
+      wsClient.token === deviceToken
+    ) {
+      wsClient.send(
+        JSON.stringify({
+          type: `${DEVICE_PREFIX}.schedule-update`,
+          payload: scheduleData,
+        }),
+      );
+    }
+  });
+};

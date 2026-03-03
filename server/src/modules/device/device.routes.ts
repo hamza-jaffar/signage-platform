@@ -23,4 +23,10 @@ deviceRoutes.post(
 
 deviceRoutes.post("/verify-paring-code", deviceController.verifyPairingCode);
 
+deviceRoutes.post(
+  "/broadcast-schedules",
+  authMiddleware,
+  deviceController.broadcastActiveSchedules,
+);
+
 export default deviceRoutes;
