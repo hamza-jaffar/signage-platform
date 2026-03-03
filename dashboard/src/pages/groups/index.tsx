@@ -8,6 +8,7 @@ import { PlusCircle, Loader2, LayoutGrid } from "lucide-react";
 import DeviceGroupCard from "@/sections/groups/device-group-card";
 import DeviceGroupModal from "@/modals/groups/group-modal";
 import { AlertModal } from "@/modals/alert-modal";
+import { GroupAlertModal } from "@/modals/groups/group-alert-modal";
 import { localStorageHelper } from "@/lib/localstorage-helper";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,10 @@ const GroupIndex = () => {
   const [openModal, setOpenModal] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<DeviceGroup | undefined>();
   const [openAlertModal, setOpenAlertModal] = useState(false);
+  const [openEmergencyModal, setOpenEmergencyModal] = useState(false);
+  const [alertTargetGroup, setAlertTargetGroup] = useState<
+    DeviceGroup | undefined
+  >();
 
   const { data, loading, refetch } = useFetch<DeviceGroup[]>(
     `${SERVER_BASE_URL}/api/device-group`,
@@ -58,6 +63,11 @@ const GroupIndex = () => {
   const handleDeleteClick = (group: DeviceGroup) => {
     setSelectedGroup(group);
     setOpenAlertModal(true);
+  };
+
+  const handleAlertClick = (group: DeviceGroup) => {
+    setAlertTargetGroup(group);
+    setOpenEmergencyModal(true);
   };
 
   const handleSubmit = async (
@@ -164,6 +174,7 @@ const GroupIndex = () => {
               group={group}
               onEdit={handleEdit}
               onDelete={handleDeleteClick}
+              onAlert={handleAlertClick}
             />
           ))}
         </div>
@@ -213,6 +224,15 @@ const GroupIndex = () => {
           title="Delete Device Group"
           description={`Are you sure you want to delete "${selectedGroup.name}"? This action will not delete the devices, but they will be unassigned from this group.`}
           action={handleDelete}
+        />
+      )}
+
+      {alertTargetGroup && (
+        <GroupAlertModal
+          open={openEmergencyModal}
+          onOpenChange={setOpenEmergencyModal}
+          groupId={alertTargetGroup.id}
+          groupName={alertTargetGroup.name}
         />
       )}
     </AppLayout>

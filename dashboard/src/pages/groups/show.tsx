@@ -16,8 +16,10 @@ import {
   MonitorSmartphone,
   Clock,
   PlusCircle,
+  AlertCircle,
 } from "lucide-react";
 import AddDeviceToGroupModal from "@/modals/groups/add-device-modal";
+import { GroupAlertModal } from "@/modals/groups/group-alert-modal";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { localStorageHelper } from "@/lib/localstorage-helper";
@@ -49,6 +51,7 @@ const GroupShow = () => {
   const { id } = useParams<{ id: string }>();
   const [group, setGroup] = useState<GroupDetail | null>(null);
   const [openAddModal, setOpenAddModal] = useState(false);
+  const [openAlertModal, setOpenAlertModal] = useState(false);
 
   const { data, loading, refetch } = useFetch<GroupDetail>(
     `${SERVER_BASE_URL}/api/device-group/single/${id}`,
@@ -182,6 +185,14 @@ const GroupShow = () => {
               Manage devices and assignments for this group.
             </p>
           </div>
+          <Button
+            variant="outline"
+            className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 sm:self-start"
+            onClick={() => setOpenAlertModal(true)}
+          >
+            <AlertCircle className="mr-2 h-4 w-4" />
+            Emergency Alert
+          </Button>
         </div>
       </div>
 
@@ -313,6 +324,15 @@ const GroupShow = () => {
           groupId={group.id}
           existingMemberIds={group.members?.map((m) => m.id!) || []}
           onAdd={handleBulkAdd}
+        />
+      )}
+
+      {group && (
+        <GroupAlertModal
+          open={openAlertModal}
+          onOpenChange={setOpenAlertModal}
+          groupId={group.id}
+          groupName={group.name}
         />
       )}
     </AppLayout>
