@@ -32,7 +32,7 @@ export const storeDeviceToken = async (token: string) => {
       `Storing ${token} for device ${uuid} with expiration in ${expireInSeconds} seconds`,
     );
 
-    if ((expireInSeconds = 0)) {
+    if (expireInSeconds === 0) {
       await redis.set(key, JSON.stringify(token), "EX", expireInSeconds);
     } else {
       await redis.set(key, JSON.stringify(token));

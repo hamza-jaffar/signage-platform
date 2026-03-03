@@ -26,6 +26,9 @@ export const storeScheduleInRedis = async (
         : await scheduleRepository.getScheduleByDeviceId(device.id);
 
       if (dataToStore && dataToStore.length > 0) {
+        logger.info(
+          `Storing schedule in Redis for device ${device.id}: ${JSON.stringify(dataToStore)}`,
+        );
         await redis.set(key, JSON.stringify(dataToStore));
       } else {
         await redis.del(key);

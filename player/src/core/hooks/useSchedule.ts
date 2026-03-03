@@ -9,6 +9,7 @@ interface UseScheduleResult {
   loading: boolean;
   error: string | null;
   fetchSchedule: () => Promise<void>;
+  setSchedule: (schedule: Schedule | null) => void;
 }
 
 export function useSchedule(): UseScheduleResult {
@@ -62,5 +63,5 @@ export function useSchedule(): UseScheduleResult {
     return () => clearInterval(interval);
   }, [fetchSchedule]);
 
-  return { schedule, loading, error, fetchSchedule };
+  return { schedule, loading, error, fetchSchedule, setSchedule };
 }

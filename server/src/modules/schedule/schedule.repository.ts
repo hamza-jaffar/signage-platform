@@ -78,17 +78,44 @@ const groupScheduleData = (rows: any[]) => {
   const scheduleMap = new Map();
 
   rows.forEach((row) => {
+    if (!row.id) return;
+
     if (!scheduleMap.has(row.id)) {
       scheduleMap.set(row.id, {
         id: row.id,
-        schedule_name: row.schedule_name,
+        name: row.schedule_name,
         playlist: row.playlist,
         items: [],
       });
     }
 
-    if (row.items && row.items.id) {
-      scheduleMap.get(row.id).items.push(row.items);
+    // items_data contains the flat fields for the playlist item and its media
+    if (
+      row.items_data &&
+      (row.items_data.id || row.items_data.display_order !== undefined)
+    ) {
+      const scheduleId = row.id;
+      const schedule = scheduleMap.get(scheduleId);
+
+      // Use id for deduplication if available, otherwise fallback to display_order
+      const itemId =
+        row.items_data.id || `unknown-${row.items_data.display_order}`;
+      const isDuplicate = schedule.items.some((i: any) => i.id === itemId);
+
+      if (!isDuplicate) {
+        schedule.items.push({
+          id: itemId,
+          display_order: row.items_data.display_order,
+          duration: row.items_data.duration,
+          media: {
+            id: row.items_data.media_id,
+            type: row.items_data.media_type,
+            filename: row.items_data.media_filename,
+            media_file_path: row.items_data.media_file_path,
+            checksum: row.items_data.media_checksum,
+          },
+        });
+      }
     }
   });
 
@@ -105,7 +132,7 @@ export const getScheduleByDeviceToken = async (deviceToken: string) => {
         id: playlist.id,
         name: playlist.name,
       },
-      items: {
+      items_data: {
         id: platlistItem.id,
         display_order: platlistItem.display_order,
         duration: platlistItem.duration,
@@ -147,7 +174,7 @@ export const getScheduleByDeviceId = async (deviceId: string) => {
         id: playlist.id,
         name: playlist.name,
       },
-      items: {
+      items_data: {
         id: platlistItem.id,
         display_order: platlistItem.display_order,
         duration: platlistItem.duration,
@@ -187,7 +214,7 @@ export const getScheduleDetailsById = async (scheduleId: string) => {
         id: playlist.id,
         name: playlist.name,
       },
-      items: {
+      items_data: {
         id: platlistItem.id,
         display_order: platlistItem.display_order,
         duration: platlistItem.duration,
