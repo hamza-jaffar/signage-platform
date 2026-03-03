@@ -2,24 +2,21 @@ import { authMiddleware } from "@core/middlewares/auth.middleware";
 import * as mediaController from "./media.controller";
 import { Router } from "express";
 import multer from "multer";
-import path from "path";
 
 const mediaRoutes = Router();
 
-const storage = multer.diskStorage({
-  destination: function (_, __, cb) {
-    cb(null, path.join(__dirname, "../../../uploads"));
-  },
-  filename: function (_, file, cb) {
-    cb(null, Date.now() + "-" + file.originalname);
+// Use memory storage so the file buffer is available for any cloud provider.
+// The storage provider (local, S3, R2) handles persisting the file.
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 500 * 1024 * 1024, // 500 MB max
   },
 });
 
 mediaRoutes.get("/", async (req, res) => {
   return res.json("Media Route File is working.");
 });
-
-const upload = multer({ storage });
 
 mediaRoutes.post(
   "/upload",
@@ -29,5 +26,7 @@ mediaRoutes.post(
 );
 
 mediaRoutes.get("/get-media", authMiddleware, mediaController.get);
+
+mediaRoutes.delete("/:id", authMiddleware, mediaController.remove);
 
 export default mediaRoutes;

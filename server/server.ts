@@ -17,6 +17,7 @@ import http from "http";
 import { setupWebSocket } from "@core/providers/websocket/websocket.service";
 import dashboardRoutes from "@modules/dashboard/dashboard.routes";
 import { initBroadcastingCron } from "@core/providers/broadcast.service";
+import alertRoutes from "@modules/emergency-alert/alert.routes";
 
 dotenv.config();
 
@@ -45,7 +46,7 @@ app.use(
 
 app.use(express.json());
 
-app.use("/uploads", express.static(path.join(__dirname, "./uploads")));
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 app.get("/", async (req, res) => {
   return res.json("Welcome to the Signage Platform");
@@ -59,6 +60,7 @@ app.use("/api/device-group", authMiddleware, deviceGroupRoutes);
 app.use("/api/schedule", authMiddleware, scheduleRoutes);
 app.use("/api/screen", screenMiddleware, screenRoutes);
 app.use("/api/dashboard", authMiddleware, dashboardRoutes);
+app.use("/api/alert", authMiddleware, alertRoutes);
 
 const PORT = process.env.PORT || 5000;
 

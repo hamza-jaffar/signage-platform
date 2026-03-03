@@ -29,11 +29,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table.tsx";
-import { Badge } from "@/components/ui/badge.tsx";
 import { formatDistanceToNow } from "date-fns";
 import { Link } from "react-router-dom";
 import { useWebsocket } from "@/hooks/use-websocket";
 import { useEffect, useState } from "react";
+import { EmergencyAlertCard } from "@/components/emergency-alert-card";
 
 const SERVER_BASE_URL = import.meta.env.VITE_SEVER_URL;
 
@@ -274,6 +274,7 @@ const Dashboard = () => {
           </Card>
 
           <div className="lg:col-span-3 flex flex-col gap-6">
+            <EmergencyAlertCard />
             <Card className="border-none shadow-sm h-fit">
               <CardHeader className="border-b px-6 py-4">
                 <CardTitle className="text-lg">Quick Actions</CardTitle>

@@ -29,4 +29,17 @@ export const apiService = {
       throw err;
     }
   },
+
+  fetchActiveAlert: async (token: string | null): Promise<any> => {
+    if (!token) return null;
+    try {
+      const response = await axios.get(`${API_URL}/api/screen/get-alert`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return response.data;
+    } catch (err) {
+      console.error("Error fetching active alert:", err);
+      return null;
+    }
+  },
 };

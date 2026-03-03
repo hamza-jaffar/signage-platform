@@ -8,5 +8,6 @@ screenRoutes.get("/", (req, res) => {
 });
 
 screenRoutes.get("/get-content", screenController.getContent);
+screenRoutes.get("/get-alert", screenController.getAlert);
 
 export default screenRoutes;
