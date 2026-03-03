@@ -14,7 +14,6 @@ export const setupHeartbeat = (wss: WebSocketServer) => {
       const ws = client as ClientWebSocket;
       if (ws.isAlive === false) {
         if (ws.token) {
-          console.log(`Heartbeat missed. Marking device ${ws.token} offline.`);
           updateDeviceStatus(ws.token, "offline")
             .then(async (device) => {
               if (device?.tenant_id) {

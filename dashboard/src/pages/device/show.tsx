@@ -121,7 +121,7 @@ const Show = ({
             <Button
               className="cursor-pointer"
               onClick={handleReloadDevice}
-              disabled={data.status !== "active"}
+              disabled={data.status !== "online"}
             >
               <RotateCcw className="w-4 h-4 mr-2" />
               Refresh Device
@@ -152,7 +152,7 @@ const Show = ({
             <InfoRow label="Device Status">
               <span
                 className={`px-3 py-1 text-sm rounded-full bg-gray-100 ${
-                  status === "active"
+                  status === "online"
                     ? "bg-green-100 text-green-700"
                     : "bg-red-100 text-red-700"
                 }`}
