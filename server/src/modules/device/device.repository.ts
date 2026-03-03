@@ -141,6 +141,7 @@ export const getDevicesByGroupId = async (groupId: string) => {
     .select({
       id: devices.id,
       name: devices.name,
+      device_token: devices.device_token,
     })
     .from(devices)
     .innerJoin(deviceGroupMemeber, eq(devices.id, deviceGroupMemeber.device_id))

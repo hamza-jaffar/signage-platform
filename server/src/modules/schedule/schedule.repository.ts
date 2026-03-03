@@ -72,6 +72,29 @@ export const getScheduleById = async (id: string, tenant_id: string) => {
   return data;
 };
 
+const groupScheduleData = (rows: any[]) => {
+  if (!rows || rows.length === 0) return [];
+
+  const scheduleMap = new Map();
+
+  rows.forEach((row) => {
+    if (!scheduleMap.has(row.id)) {
+      scheduleMap.set(row.id, {
+        id: row.id,
+        schedule_name: row.schedule_name,
+        playlist: row.playlist,
+        items: [],
+      });
+    }
+
+    if (row.items && row.items.id) {
+      scheduleMap.get(row.id).items.push(row.items);
+    }
+  });
+
+  return Array.from(scheduleMap.values());
+};
+
 export const getScheduleByDeviceToken = async (deviceToken: string) => {
   const now = new Date();
   const data = await db
@@ -111,7 +134,7 @@ export const getScheduleByDeviceToken = async (deviceToken: string) => {
     )
     .orderBy(platlistItem.display_order);
 
-  return data;
+  return groupScheduleData(data);
 };
 
 export const getScheduleByDeviceId = async (deviceId: string) => {
@@ -152,7 +175,7 @@ export const getScheduleByDeviceId = async (deviceId: string) => {
     )
     .orderBy(platlistItem.display_order);
 
-  return data;
+  return groupScheduleData(data);
 };
 
 export const getScheduleDetailsById = async (scheduleId: string) => {
@@ -182,7 +205,7 @@ export const getScheduleDetailsById = async (scheduleId: string) => {
     .where(eq(schedule.id, scheduleId))
     .orderBy(platlistItem.display_order);
 
-  return data;
+  return groupScheduleData(data);
 };
 
 export const createSchedule = async (
@@ -224,4 +247,21 @@ export const deleteSchedule = async (id: string, tenant_id: string) => {
     .returning();
 
   return deleted;
+};
+
+export const getSchedulesStartingNow = async () => {
+  const now = new Date();
+  const oneMinuteAgo = new Date(now.getTime() - 60000);
+
+  const schedules = await db
+    .select()
+    .from(schedule)
+    .where(
+      and(
+        lte(schedule.start_date, now),
+        gte(schedule.start_date, oneMinuteAgo),
+      ),
+    );
+
+  return schedules;
 };

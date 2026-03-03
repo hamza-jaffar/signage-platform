@@ -16,6 +16,7 @@ import { screenMiddleware } from "@core/middlewares/screen.middleware";
 import http from "http";
 import { setupWebSocket } from "@core/providers/websocket/websocket.service";
 import dashboardRoutes from "@modules/dashboard/dashboard.routes";
+import { initBroadcastingCron } from "@core/providers/broadcast.service";
 
 dotenv.config();
 
@@ -64,6 +65,7 @@ const PORT = process.env.PORT || 5000;
 const server = http.createServer(app);
 
 setupWebSocket(server);
+initBroadcastingCron();
 
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
