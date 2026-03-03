@@ -8,7 +8,7 @@ const breadcrumbs: BreadcrumbItem[] = [
   },
 ];
 
-const HomePage = () => {
+const Dashboard = () => {
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <div className="flex flex-1 flex-col gap-4 w-full h-full">
@@ -26,4 +26,4 @@ const HomePage = () => {
   );
 };
 
-export default HomePage;
+export default Dashboard;
