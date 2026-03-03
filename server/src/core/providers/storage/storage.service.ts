@@ -30,7 +30,7 @@ export class LocalStorageProvider implements StorageProvider {
 
   constructor() {
     // Resolve the uploads directory relative to the project root
-    this.uploadDir = path.join(process.cwd(), "src", "uploads");
+    this.uploadDir = path.join(process.cwd(), "uploads");
     if (!fs.existsSync(this.uploadDir)) {
       fs.mkdirSync(this.uploadDir, { recursive: true });
     }
