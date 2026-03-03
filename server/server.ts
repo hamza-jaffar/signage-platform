@@ -15,6 +15,7 @@ import screenRoutes from "@modules/screen/screen.routes";
 import { screenMiddleware } from "@core/middlewares/screen.middleware";
 import http from "http";
 import { setupWebSocket } from "@core/providers/websocket/websocket.service";
+import dashboardRoutes from "@modules/dashboard/dashboard.routes";
 
 dotenv.config();
 
@@ -29,7 +30,7 @@ app.use(
     ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true, // allow sending cookies
+    credentials: true,
   }),
 );
 
@@ -56,6 +57,7 @@ app.use("/api/playlist", authMiddleware, playlistRoutes);
 app.use("/api/device-group", authMiddleware, deviceGroupRoutes);
 app.use("/api/schedule", authMiddleware, scheduleRoutes);
 app.use("/api/screen", screenMiddleware, screenRoutes);
+app.use("/api/dashboard", authMiddleware, dashboardRoutes);
 
 const PORT = process.env.PORT || 5000;
 
