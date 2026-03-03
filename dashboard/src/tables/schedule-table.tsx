@@ -111,13 +111,13 @@ export function ScheduleTable({
                     <div className="flex items-center gap-1">
                       <Calendar className="h-3 w-3 text-muted-foreground" />
                       <span>
-                        {format(new Date(schedule.start_date), "MMM d, HH:mm")}
+                        {format(new Date(schedule.start_date), "MMM d, h:mm a")}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Clock className="h-3 w-3 text-muted-foreground" />
                       <span>
-                        {format(new Date(schedule.end_date), "MMM d, HH:mm")}
+                        {format(new Date(schedule.end_date), "MMM d, h:mm a")}
                       </span>
                     </div>
                   </div>
