@@ -9,7 +9,8 @@ export const getDeviceStatus = (
   device_status?: string | null,
 ): string => {
   if (device_token) {
-    return device_status ?? "Unknown";
+    const status = device_status ?? "Unknown";
+    return status === "active" ? "online" : status;
   }
 
   if (pairing_code) {

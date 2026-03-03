@@ -12,6 +12,7 @@ import { localStorageHelper } from "@/lib/localstorage-helper";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { useWebsocket } from "@/hooks/use-websocket";
 
 const SERVER_BASE_URL = import.meta.env.VITE_SEVER_URL;
 
@@ -31,6 +32,12 @@ const GroupIndex = () => {
     `${SERVER_BASE_URL}/api/device-group`,
     { isProtected: true },
   );
+
+  useWebsocket((message) => {
+    if (message.type === "DEVICE_GROUP_UPDATE") {
+      setGroups(message.payload);
+    }
+  });
 
   useEffect(() => {
     if (data) {
