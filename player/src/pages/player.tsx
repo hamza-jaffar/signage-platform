@@ -8,7 +8,8 @@ import { websocketService } from "@/core/services/websocket.service";
 import { localStorageHelper } from "@/lib/localstorage-helper";
 
 const Player = () => {
-  const { schedule, loading, error, fetchSchedule } = useSchedule();
+  const { schedule, loading, error, fetchSchedule, setSchedule } =
+    useSchedule();
   const { currentIndex, currentItem } = usePlayerLogic(schedule);
   const wsRef = useRef<any>(null);
 
@@ -21,6 +22,9 @@ const Player = () => {
       ws.onCommand((data) => {
         if (data.type === "device.reload") {
           console.log("Device reload command received");
+          fetchSchedule();
+        } else if (data.type === "device.schedule-update") {
+          console.log("Live schedule update received");
           fetchSchedule();
         }
       });
@@ -37,7 +41,7 @@ const Player = () => {
       wsRef.current.sendCommand({
         type: "device.current-media",
         payload: {
-          media_path: currentItem.media.file_path,
+          media_path: currentItem.media.media_file_path,
         },
       });
     }

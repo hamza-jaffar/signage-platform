@@ -6,11 +6,27 @@ interface MediaRendererProps {
   currentIndex: number;
 }
 
-export function MediaRenderer({ schedule, currentItem, currentIndex }: MediaRendererProps) {
+export function MediaRenderer({
+  schedule,
+  currentItem,
+  currentIndex,
+}: MediaRendererProps) {
+  if (
+    !currentItem ||
+    !currentItem.media ||
+    !currentItem.media.media_file_path
+  ) {
+    return (
+      <div className="h-screen w-screen bg-black flex items-center justify-center text-white">
+        <p>Invalid media item structure</p>
+      </div>
+    );
+  }
+
   // Check if file_path is already a full URL
-  const mediaUrl = currentItem.media.file_path.startsWith("http")
-    ? currentItem.media.file_path
-    : `${import.meta.env.VITE_API_URL}${currentItem.media.file_path}`;
+  const mediaUrl = currentItem.media.media_file_path.startsWith("http")
+    ? currentItem.media.media_file_path
+    : `${import.meta.env.VITE_API_URL}${currentItem.media.media_file_path}`;
 
   return (
     <div className="h-screen w-screen bg-black overflow-hidden flex items-center justify-center">

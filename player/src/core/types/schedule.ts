@@ -2,7 +2,7 @@ export interface Media {
   id: string;
   type: string;
   filename: string;
-  file_path: string;
+  media_file_path: string;
   checksum: string | null;
 }
 
