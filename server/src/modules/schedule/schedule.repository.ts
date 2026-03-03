@@ -114,6 +114,77 @@ export const getScheduleByDeviceToken = async (deviceToken: string) => {
   return data;
 };
 
+export const getScheduleByDeviceId = async (deviceId: string) => {
+  const now = new Date();
+  const data = await db
+    .select({
+      id: schedule.id,
+      schedule_name: schedule.name,
+      playlist: {
+        id: playlist.id,
+        name: playlist.name,
+      },
+      items: {
+        id: platlistItem.id,
+        display_order: platlistItem.display_order,
+        duration: platlistItem.duration,
+        media_id: media.id,
+        media_type: media.type,
+        media_filename: media.filename,
+        media_file_path: media.file_path,
+        media_checksum: media.checksum,
+      },
+    })
+    .from(schedule)
+    .innerJoin(
+      deviceGroupMemeber,
+      eq(schedule.device_group_id, deviceGroupMemeber.group_id),
+    )
+    .innerJoin(playlist, eq(schedule.playlist_id, playlist.id))
+    .innerJoin(platlistItem, eq(playlist.id, platlistItem.playlist_id))
+    .innerJoin(media, eq(platlistItem.media_id, media.id))
+    .where(
+      and(
+        eq(deviceGroupMemeber.device_id, deviceId),
+        lte(schedule.start_date, now),
+        gte(schedule.end_date, now),
+      ),
+    )
+    .orderBy(platlistItem.display_order);
+
+  return data;
+};
+
+export const getScheduleDetailsById = async (scheduleId: string) => {
+  const data = await db
+    .select({
+      id: schedule.id,
+      schedule_name: schedule.name,
+      playlist: {
+        id: playlist.id,
+        name: playlist.name,
+      },
+      items: {
+        id: platlistItem.id,
+        display_order: platlistItem.display_order,
+        duration: platlistItem.duration,
+        media_id: media.id,
+        media_type: media.type,
+        media_filename: media.filename,
+        media_file_path: media.file_path,
+        media_checksum: media.checksum,
+      },
+    })
+    .from(schedule)
+    .innerJoin(playlist, eq(schedule.playlist_id, playlist.id))
+    .innerJoin(platlistItem, eq(playlist.id, platlistItem.playlist_id))
+    .innerJoin(media, eq(platlistItem.media_id, media.id))
+    .where(eq(schedule.id, scheduleId))
+    .orderBy(platlistItem.display_order);
+
+  return data;
+};
+
 export const createSchedule = async (
   tenant_id: string,
   data: createScheduleSchemaType,
