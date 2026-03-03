@@ -34,8 +34,8 @@ export const createScheduleSchema = z.object({
   device_group_id: z.string().uuid("Invalid device group ID"),
   name: z.string().min(1, "Schedule name is required"),
   description: z.string().optional(),
-  start_date: z.string().transform((val) => new Date(val)),
-  end_date: z.string().transform((val) => new Date(val)),
+  start_date: z.coerce.date(),
+  end_date: z.coerce.date(),
 });
 
 export type createPlaylistSchemaType = z.infer<typeof createPlaylistSchema>;

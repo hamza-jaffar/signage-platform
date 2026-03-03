@@ -65,13 +65,23 @@ export function ScheduleDialog({
 
   useEffect(() => {
     if (schedule) {
+      const formatDateForInput = (dateStr: string) => {
+        const date = new Date(dateStr);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        const hours = String(date.getHours()).padStart(2, "0");
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+      };
+
       setFormData({
         name: schedule.name,
         description: schedule.description || "",
         playlist_id: schedule.playlist_id,
         device_group_id: schedule.device_group_id,
-        start_date: new Date(schedule.start_date).toISOString().slice(0, 16),
-        end_date: new Date(schedule.end_date).toISOString().slice(0, 16),
+        start_date: formatDateForInput(schedule.start_date),
+        end_date: formatDateForInput(schedule.end_date),
       });
     } else {
       setFormData({
