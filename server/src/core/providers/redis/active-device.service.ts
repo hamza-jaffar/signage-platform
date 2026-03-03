@@ -5,7 +5,7 @@ import redis from "../../config/redis";
 export const storeActiveDevice = async (token: string) => {
   try {
     const key = `${DEVICE_ACTIVE_PREFIX}:${token}`;
-    await redis.set(key, "active");
+    await redis.set(key, "online");
   } catch (error) {
     logger.error(`Fail to store device token in Redis: ${error}`);
     throw error;

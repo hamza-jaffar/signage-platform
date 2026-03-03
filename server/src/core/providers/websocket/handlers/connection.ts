@@ -4,7 +4,10 @@ import { ClientWebSocket } from "../types";
 import { verifyDeviceToken } from "@shared/utils/verify-device-token";
 import { updateDeviceStatus } from "@modules/device/device.repository";
 import { handleMessage } from "./message";
-import { removeActiveDevice } from "../../redis/active-device.service";
+import {
+  removeActiveDevice,
+  storeActiveDevice,
+} from "../../redis/active-device.service";
 import {
   broadcastDeviceGroupUpdate,
   broadcastDeviceStatusToDashboard,
@@ -46,6 +49,26 @@ export const handleConnection = async (
 
   ws.type = type;
   ws.token = token;
+
+  if (type === "player" && token) {
+    storeActiveDevice(token);
+    updateDeviceStatus(token, "online")
+      .then(async (device) => {
+        if (device?.tenant_id) {
+          const groups = await getDeviceGroups(device.tenant_id);
+          broadcastDeviceGroupUpdate({
+            type: "DEVICE_GROUP_UPDATE",
+            payload: groups,
+          });
+        }
+      })
+      .catch((err) => console.error("Error setting online status:", err));
+
+    broadcastDeviceStatusToDashboard({
+      type: "DEVICE_STATUS_UPDATE",
+      payload: { deviceToken: token, status: "online" },
+    });
+  }
 
   ws.on("message", (message: string) => handleMessage(ws, message));
 
