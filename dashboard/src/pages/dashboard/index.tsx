@@ -72,7 +72,6 @@ const Dashboard = () => {
     }
   }, [data]);
 
-  // Real-time updates via WebSocket
   useWebsocket((message) => {
     if (message.type === "DEVICE_STATUS_UPDATE") {
       const { deviceToken, status } = message.payload;
@@ -80,20 +79,14 @@ const Dashboard = () => {
       setDashboardData((prev) => {
         if (!prev) return prev;
 
-        // Find the device in the latest list to see if it exists and what its old status was
         const deviceInList = prev.latestDevices.find(
           (d) => d.device_token === deviceToken,
         );
         const oldStatus = deviceInList?.status;
 
-        // Only update if status actually changed or if we need to adjust counts
-        // If device is not in the latest list, we still need to update global counts
-        // We'll assume the message is only sent on actual status changes from the server
-
         let newOnline = prev.onlineDevices;
         let newOffline = prev.offlineDevices;
 
-        // Optimistic count adjustment
         if (status === "online" && oldStatus !== "online") {
           newOnline += 1;
           if (oldStatus === "offline") newOffline -= 1;
@@ -249,16 +242,11 @@ const Dashboard = () => {
                           {device.name || "Unnamed Device"}
                         </TableCell>
                         <TableCell className="text-center">
-                          <Badge
-                            className="capitalize"
-                            variant={
-                              device.status === "online"
-                                ? "default"
-                                : "secondary"
-                            }
+                          <div
+                            className={`capitalize text-xs font-medium px-2 py-0.5 rounded-full w-fit mx-auto ${device.status === "online" ? "text-green-600 bg-green-100 " : "text-red-600 bg-red-100"}`}
                           >
                             {device.status}
-                          </Badge>
+                          </div>
                         </TableCell>
                         <TableCell className="px-6 py-4 text-right text-muted-foreground text-xs font-medium">
                           {formatDistanceToNow(new Date(device.created_at), {
