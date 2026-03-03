@@ -1,5 +1,5 @@
 import { db } from "@core/database/index";
-import { devices, DeviceType } from "./device.schema";
+import { devices, DeviceType, deviceGroupMemeber } from "./device.schema";
 import { deviceRequest } from "../device/device.validation";
 import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
 
@@ -134,4 +134,17 @@ export const updateDeviceStatus = async (token: string, status: string) => {
     .where(eq(devices.device_token, token))
     .returning();
   return device;
+};
+
+export const getDevicesByGroupId = async (groupId: string) => {
+  const devicesList = await db
+    .select({
+      id: devices.id,
+      name: devices.name,
+    })
+    .from(devices)
+    .innerJoin(deviceGroupMemeber, eq(devices.id, deviceGroupMemeber.device_id))
+    .where(eq(deviceGroupMemeber.group_id, groupId));
+
+  return devicesList;
 };

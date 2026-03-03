@@ -1,6 +1,7 @@
 import * as scheduleRepository from "./schedule.repository";
 import { createScheduleSchemaType } from "@modules/playlist/playlist.validation";
 import { logger } from "@core/config/logger";
+import * as redisScheduleService from "@core/providers/redis/schedule.service";
 
 export const index = async (tenant_id: string) => {
   try {
@@ -25,7 +26,14 @@ export const store = async (
   data: createScheduleSchemaType,
 ) => {
   try {
-    return await scheduleRepository.createSchedule(tenant_id, data);
+    const result = await scheduleRepository.createSchedule(tenant_id, data);
+    if (result) {
+      await redisScheduleService.storeScheduleInRedis(
+        data.device_group_id,
+        result.id,
+      );
+    }
+    return result;
   } catch (error: any) {
     logger.error(`Error creating schedule: ${error.message}`);
     throw error;
@@ -38,7 +46,14 @@ export const update = async (
   data: Partial<createScheduleSchemaType>,
 ) => {
   try {
-    return await scheduleRepository.updateSchedule(id, tenant_id, data);
+    const result = await scheduleRepository.updateSchedule(id, tenant_id, data);
+    if (result && result.device_group_id) {
+      await redisScheduleService.storeScheduleInRedis(
+        result.device_group_id,
+        result.id,
+      );
+    }
+    return result;
   } catch (error: any) {
     logger.error(`Error updating schedule: ${error.message}`);
     throw error;
