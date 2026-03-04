@@ -33,6 +33,7 @@ const Otp = () => {
         const { token } = response.data[0];
         localStorageHelper.set("token", token);
         console.log("Device connected successfully. Token stored.");
+        window.location.reload();
       }
     } catch (error) {
       console.error("Verification failed:", error);

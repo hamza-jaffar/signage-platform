@@ -34,7 +34,7 @@ export function MediaRenderer({
         <img
           src={mediaUrl}
           alt={currentItem.media.filename}
-          className="max-h-full max-w-full animate-fade-in"
+          className="w-screen h-screen object-fill animate-fade-in"
           key={currentItem.id} // Re-render animation on key change
         />
       ) : (
@@ -43,7 +43,7 @@ export function MediaRenderer({
           autoPlay
           muted // Auto-play policies generally require muted for video
           playsInline
-          className="max-h-full max-w-full object-contain"
+          className="w-screen h-screen object-fill"
           key={currentItem.id}
           onEnded={() => {
             // Video ends naturally; hook timer still manages next tick.
