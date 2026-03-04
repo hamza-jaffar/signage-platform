@@ -500,7 +500,7 @@ function UploadSection({ onUploadSuccess }: { onUploadSuccess: () => void }) {
 
         if (!response.ok) {
           const errorMsg = await response.text();
-          new Error(errorMsg || `Failed to upload ${files[i].name}`);
+          throw new Error(errorMsg || `Failed to upload ${files[i].name}`);
         }
       }
 
