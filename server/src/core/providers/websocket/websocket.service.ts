@@ -16,7 +16,7 @@ export const setupWebSocket = () => {
 
   if (USE_WSS) {
     const app = express();
-    const PORT = Number(process.env.PORT || 443);
+    const PORT = Number(process.env.WSS_PORT || 443);
 
     // HTTPS server with certs
     server = https.createServer(
@@ -31,7 +31,7 @@ export const setupWebSocket = () => {
       console.log(`WSS server running on port ${PORT}`);
     });
   } else {
-    const PORT = Number(process.env.PORT || 3000);
+    const PORT = Number(process.env.WSS_PORT || 3000);
     server = new Server();
     server.listen(PORT, () => {
       console.log(`WS server running on port ${PORT}`);
