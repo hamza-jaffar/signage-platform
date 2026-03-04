@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal, Edit, Trash, Calendar, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { isValid } from "date-fns";
 import { formatInTimeZone } from "date-fns-tz";
 const TIMEZONE = import.meta.env.VITE_APP_TIMEZONE || "UTC";
 
@@ -34,6 +35,17 @@ export function ScheduleTable({
     const now = new Date();
     const start = new Date(startDate);
     const end = new Date(endDate);
+
+    if (!isValid(start) || !isValid(end)) {
+      return (
+        <Badge
+          variant="outline"
+          className="bg-red-100 text-red-700 border-red-200"
+        >
+          Invalid
+        </Badge>
+      );
+    }
 
     if (now < start) {
       return (
@@ -63,6 +75,13 @@ export function ScheduleTable({
         </Badge>
       );
     }
+  };
+
+  const formatDateSafely = (dateStr: string) => {
+    if (!dateStr) return "N/A";
+    const date = new Date(dateStr);
+    if (!isValid(date)) return "Invalid Date";
+    return formatInTimeZone(date, TIMEZONE, "MMM d, h:mm a");
   };
 
   return (
@@ -111,23 +130,11 @@ export function ScheduleTable({
                   <div className="flex flex-col text-xs gap-1">
                     <div className="flex items-center gap-1">
                       <Calendar className="h-3 w-3 text-muted-foreground" />
-                      <span>
-                        {formatInTimeZone(
-                          new Date(schedule.start_date),
-                          TIMEZONE,
-                          "MMM d, h:mm a",
-                        )}
-                      </span>
+                      <span>{formatDateSafely(schedule.start_date)}</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Clock className="h-3 w-3 text-muted-foreground" />
-                      <span>
-                        {formatInTimeZone(
-                          new Date(schedule.end_date),
-                          TIMEZONE,
-                          "MMM d, h:mm a",
-                        )}
-                      </span>
+                      <span>{formatDateSafely(schedule.end_date)}</span>
                     </div>
                   </div>
                 </TableCell>

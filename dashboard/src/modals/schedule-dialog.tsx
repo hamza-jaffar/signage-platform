@@ -26,6 +26,7 @@ import { useFetch } from "@/hooks/use-fetch";
 import { Loader2, Search } from "lucide-react";
 import { localStorageHelper } from "@/lib/localstorage-helper";
 import { formatInTimeZone, toDate } from "date-fns-tz";
+import { isValid } from "date-fns";
 
 const TIMEZONE = import.meta.env.VITE_APP_TIMEZONE || "UTC";
 
@@ -69,11 +70,10 @@ export function ScheduleDialog({
   useEffect(() => {
     if (schedule) {
       const formatDateForInput = (dateStr: string) => {
-        return formatInTimeZone(
-          new Date(dateStr),
-          TIMEZONE,
-          "yyyy-MM-dd'T'HH:mm",
-        );
+        if (!dateStr) return "";
+        const date = new Date(dateStr);
+        if (!isValid(date)) return "";
+        return formatInTimeZone(date, TIMEZONE, "yyyy-MM-dd'T'HH:mm");
       };
 
       setFormData({
