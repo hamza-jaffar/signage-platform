@@ -1,6 +1,10 @@
 import "tsconfig-paths/register";
 import express from "express";
 import dotenv from "dotenv";
+
+dotenv.config();
+process.env.TZ = process.env.APP_TIMEZONE || "UTC";
+
 import authRoutes from "@modules/auth/auth.routes";
 import rateLimit from "express-rate-limit";
 import deviceRoutes from "@modules/device/device.routes";

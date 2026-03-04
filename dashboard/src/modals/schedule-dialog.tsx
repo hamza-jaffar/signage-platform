@@ -25,6 +25,9 @@ import type { DeviceGroup } from "@/types/group";
 import { useFetch } from "@/hooks/use-fetch";
 import { Loader2, Search } from "lucide-react";
 import { localStorageHelper } from "@/lib/localstorage-helper";
+import { formatInTimeZone, toDate } from "date-fns-tz";
+
+const TIMEZONE = import.meta.env.VITE_APP_TIMEZONE || "UTC";
 
 interface ScheduleDialogProps {
   open: boolean;
@@ -66,13 +69,11 @@ export function ScheduleDialog({
   useEffect(() => {
     if (schedule) {
       const formatDateForInput = (dateStr: string) => {
-        const date = new Date(dateStr);
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        const hours = String(date.getHours()).padStart(2, "0");
-        const minutes = String(date.getMinutes()).padStart(2, "0");
-        return `${year}-${month}-${day}T${hours}:${minutes}`;
+        return formatInTimeZone(
+          new Date(dateStr),
+          TIMEZONE,
+          "yyyy-MM-dd'T'HH:mm",
+        );
       };
 
       setFormData({
@@ -112,13 +113,23 @@ export function ScheduleDialog({
         ? `${SERVER_BASE_URL}/api/schedule/${schedule.id}`
         : `${SERVER_BASE_URL}/api/schedule`;
 
+      const payload = {
+        ...formData,
+        start_date: toDate(formData.start_date, {
+          timeZone: TIMEZONE,
+        }).toISOString(),
+        end_date: toDate(formData.end_date, {
+          timeZone: TIMEZONE,
+        }).toISOString(),
+      };
+
       const response = await fetch(url, {
         method: schedule ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${localStorageHelper.get("token")}`,
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) throw new Error("Failed to save schedule");

@@ -16,7 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal, Edit, Trash, Calendar, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
+import { formatInTimeZone } from "date-fns-tz";
+const TIMEZONE = import.meta.env.VITE_APP_TIMEZONE || "UTC";
 
 interface ScheduleTableProps {
   schedules: Schedule[];
@@ -111,13 +112,21 @@ export function ScheduleTable({
                     <div className="flex items-center gap-1">
                       <Calendar className="h-3 w-3 text-muted-foreground" />
                       <span>
-                        {format(new Date(schedule.start_date), "MMM d, h:mm a")}
+                        {formatInTimeZone(
+                          new Date(schedule.start_date),
+                          TIMEZONE,
+                          "MMM d, h:mm a",
+                        )}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Clock className="h-3 w-3 text-muted-foreground" />
                       <span>
-                        {format(new Date(schedule.end_date), "MMM d, h:mm a")}
+                        {formatInTimeZone(
+                          new Date(schedule.end_date),
+                          TIMEZONE,
+                          "MMM d, h:mm a",
+                        )}
                       </span>
                     </div>
                   </div>
