@@ -62,13 +62,29 @@ app.use("/api/screen", screenMiddleware, screenRoutes);
 app.use("/api/dashboard", authMiddleware, dashboardRoutes);
 app.use("/api/alert", authMiddleware, alertRoutes);
 
+import fs from "fs";
+import https from "https";
+
 const PORT = process.env.PORT || 5000;
+const USE_WSS = process.env.USE_WSS === "true";
 
-const server = http.createServer(app);
+let server: http.Server | https.Server;
 
-setupWebSocket();
+if (USE_WSS) {
+  server = https.createServer(
+    {
+      key: fs.readFileSync(process.env.SSL_KEY_PATH!),
+      cert: fs.readFileSync(process.env.SSL_CERT_PATH!),
+    },
+    app,
+  );
+} else {
+  server = http.createServer(app);
+}
+
+setupWebSocket(server);
 initBroadcastingCron();
 
 server.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`🚀 Server running on port ${PORT} (WSS: ${USE_WSS})`);
 });
