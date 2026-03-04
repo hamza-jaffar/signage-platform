@@ -66,7 +66,7 @@ const PORT = process.env.PORT || 5000;
 
 const server = http.createServer(app);
 
-setupWebSocket(server);
+setupWebSocket();
 initBroadcastingCron();
 
 server.listen(PORT, () => {
