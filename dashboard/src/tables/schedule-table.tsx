@@ -18,7 +18,12 @@ import { MoreHorizontal, Edit, Trash, Calendar, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { isValid } from "date-fns";
 import { formatInTimeZone } from "date-fns-tz";
-const TIMEZONE = import.meta.env.VITE_APP_TIMEZONE || "UTC";
+
+const ENV_TZ = import.meta.env.VITE_APP_TIMEZONE;
+const TIMEZONE = (typeof ENV_TZ === "string" ? ENV_TZ : "UTC").replace(
+  /^["']|["']$/g,
+  "",
+);
 
 interface ScheduleTableProps {
   schedules: Schedule[];
@@ -81,7 +86,12 @@ export function ScheduleTable({
     if (!dateStr) return "N/A";
     const date = new Date(dateStr);
     if (!isValid(date)) return "Invalid Date";
-    return formatInTimeZone(date, TIMEZONE, "MMM d, h:mm a");
+    try {
+      return formatInTimeZone(date, TIMEZONE, "MMM d, h:mm a");
+    } catch (error) {
+      console.error("Timezone formatting error:", error);
+      return "Tz Error";
+    }
   };
 
   return (

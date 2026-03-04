@@ -28,7 +28,11 @@ import { localStorageHelper } from "@/lib/localstorage-helper";
 import { formatInTimeZone, toDate } from "date-fns-tz";
 import { isValid } from "date-fns";
 
-const TIMEZONE = import.meta.env.VITE_APP_TIMEZONE || "UTC";
+const ENV_TZ = import.meta.env.VITE_APP_TIMEZONE;
+const TIMEZONE = (typeof ENV_TZ === "string" ? ENV_TZ : "UTC").replace(
+  /^["']|["']$/g,
+  "",
+);
 
 interface ScheduleDialogProps {
   open: boolean;
@@ -73,7 +77,12 @@ export function ScheduleDialog({
         if (!dateStr) return "";
         const date = new Date(dateStr);
         if (!isValid(date)) return "";
-        return formatInTimeZone(date, TIMEZONE, "yyyy-MM-dd'T'HH:mm");
+        try {
+          return formatInTimeZone(date, TIMEZONE, "yyyy-MM-dd'T'HH:mm");
+        } catch (error) {
+          console.error("Timezone formatting error:", error);
+          return "";
+        }
       };
 
       setFormData({
@@ -113,14 +122,20 @@ export function ScheduleDialog({
         ? `${SERVER_BASE_URL}/api/schedule/${schedule.id}`
         : `${SERVER_BASE_URL}/api/schedule`;
 
+      const safeToDate = (dateStr: string) => {
+        try {
+          return toDate(dateStr, { timeZone: TIMEZONE }).toISOString();
+        } catch (error) {
+          console.error("Timezone conversion error:", error);
+          const d = new Date(dateStr);
+          return isValid(d) ? d.toISOString() : new Date().toISOString();
+        }
+      };
+
       const payload = {
         ...formData,
-        start_date: toDate(formData.start_date, {
-          timeZone: TIMEZONE,
-        }).toISOString(),
-        end_date: toDate(formData.end_date, {
-          timeZone: TIMEZONE,
-        }).toISOString(),
+        start_date: safeToDate(formData.start_date),
+        end_date: safeToDate(formData.end_date),
       };
 
       const response = await fetch(url, {
